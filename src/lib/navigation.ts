@@ -221,8 +221,11 @@ export const LEGACY_HASH_TO_ROUTE: Record<string, string> = {
 };
 
 export const ALL_SECTION_ITEMS: readonly NavItem[] = [
-  { id: "hero", label: "Genesis", href: "/#hero" },
-  { id: "home-highlights", label: "Highlights", href: "/#home-highlights" },
+  { id: "hero", label: "Act I · Genesis", href: "/#hero" },
+  { id: "act-discovery", label: "Act II · Discovery", href: "/#act-discovery" },
+  { id: "act-experiences", label: "Act III · Experiences", href: "/#act-experiences" },
+  { id: "act-universe", label: "Act IV · Universe", href: "/#act-universe" },
+  { id: "act-continuation", label: "Act V · Continuation", href: "/#act-continuation" },
   { id: "constellation", label: "Constellation", href: "/events#constellation" },
   { id: "events", label: "Events", href: "/events#events" },
   { id: "schedule", label: "Schedule", href: "/events#schedule" },

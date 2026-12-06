@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -19,6 +19,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
+import { useUniverse } from "@/components/cosmic/UniverseContext";
 import { HeroStellarCore } from "@/components/sections/HeroStellarCore";
 import {
   COSMIC_EASE,
@@ -45,9 +46,60 @@ export function HeroSection() {
   const heroRef = useRef<HTMLElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const { triggerSectionCue } = usePageTransition();
+  const { emitCosmicPulse, recordSecretDiscovery, reportInteraction } = useUniverse();
   const [showRegisterNote, setShowRegisterNote] = useState(false);
   const [exploreRippleId, setExploreRippleId] = useState(0);
   const [registerRippleId, setRegisterRippleId] = useState(0);
+
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const fineQuery = window.matchMedia("(pointer: fine)");
+
+    let tgtX = 68;
+    let tgtY = 46;
+    let curX = 68;
+    let curY = 46;
+    let rafId: number | null = null;
+
+    const canTrack = () =>
+      !motionQuery.matches && fineQuery.matches && window.innerWidth >= 1024 && !document.hidden;
+
+    const tick = () => {
+      if (!canTrack()) {
+        rafId = null;
+        return;
+      }
+      curX += (tgtX - curX) * 0.1;
+      curY += (tgtY - curY) * 0.1;
+      heroEl.style.setProperty("--hero-mx", `${curX.toFixed(1)}%`);
+      heroEl.style.setProperty("--hero-my", `${curY.toFixed(1)}%`);
+      if (Math.abs(tgtX - curX) > 0.15 || Math.abs(tgtY - curY) > 0.15) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || !canTrack()) return;
+      const rect = heroEl.getBoundingClientRect();
+      if (rect.height <= 0 || e.clientY > rect.bottom) return;
+      tgtX = Math.max(15, Math.min(90, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+      tgtY = Math.max(15, Math.min(85, ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100));
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -124,12 +176,19 @@ export function HeroSection() {
         </motion.div>
       </motion.div>
 
-      {/* Atmospheric Contrast Scrims + Multi-Plane Interactive Stellar Remnant */}
+      {/* Atmospheric Contrast Scrims + Dynamic Pointer Nebula Field + Stellar Remnant */}
       <div
         className="pointer-events-none absolute inset-0 -z-10"
         aria-hidden="true"
       >
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05070E]/96 via-[#05070E]/74 to-[#05070E]/20 lg:from-[#05070E]/92 lg:via-[#05070E]/56 lg:to-transparent" />
+        <div
+          className="absolute inset-0 opacity-90 transition-opacity duration-500"
+          style={{
+            background:
+              "radial-gradient(640px circle at var(--hero-mx, 68%) var(--hero-my, 46%), rgba(168,85,247,0.18), rgba(56,189,248,0.09) 42%, rgba(249,115,22,0.04) 64%, transparent 78%)",
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#05070E]/96 via-[#05070E]/72 to-[#05070E]/18 lg:from-[#05070E]/92 lg:via-[#05070E]/54 lg:to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#05070E]/82 via-transparent to-[#05070E]/42" />
         <div className="nebula-grid-overlay absolute inset-0 opacity-38" />
       </div>
@@ -239,7 +298,27 @@ export function HeroSection() {
             variants={staggerItemVariants}
             className="flex flex-wrap items-center gap-3 pt-1"
           >
-            <div className="inline-flex items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[#0A0F1F]/78 px-3.5 py-2 backdrop-blur-sm">
+            <button
+              type="button"
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                reportInteraction(1800);
+                emitCosmicPulse({
+                  originX: (rect.left + rect.width * 0.5) / Math.max(1, window.innerWidth),
+                  originY: (rect.top + rect.height * 0.5) / Math.max(1, window.innerHeight),
+                  accentColor: "#F97316",
+                  kind: "flare",
+                });
+                recordSecretDiscovery(
+                  "stellar-birth-chronometer",
+                  "Stellar Birth Epoch",
+                  "ACT I Genesis Epoch beacon synchronized with Sector 01.",
+                  "#F97316",
+                );
+              }}
+              aria-label="Inspect festival date status and Genesis Epoch beacon"
+              className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[#0A0F1F]/78 px-3.5 py-2 backdrop-blur-sm transition-colors hover:border-[var(--accent-blue)]/55"
+            >
               <CalendarClock
                 className="h-3.5 w-3.5 text-[var(--accent-blue)]"
                 aria-hidden="true"
@@ -247,7 +326,7 @@ export function HeroSection() {
               <span className="font-mono text-xs tracking-wider text-[var(--text-primary)]">
                 {SITE_INFO.datesLabel}
               </span>
-            </div>
+            </button>
 
             <div className="inline-flex items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[#0A0F1F]/78 px-3.5 py-2 backdrop-blur-sm">
               <MapPin
@@ -342,10 +421,10 @@ export function HeroSection() {
       {/* Bottom Scroll Conduit Indicator & Optional Intro Replay */}
       <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 pb-6 pr-16 sm:flex-nowrap sm:gap-4 sm:px-6 sm:pr-6 lg:px-8">
         <a
-          href="#home-highlights"
-          onClick={(e) => scrollToTarget(e, "home-highlights")}
+          href="#act-discovery"
+          onClick={(e) => scrollToTarget(e, "act-discovery")}
           className="focus-ring-nebula group relative inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-md py-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:gap-3"
-          aria-label="Scroll to navigation highlights"
+          aria-label="Scroll to Act II Event Discovery"
         >
           <span
             aria-hidden="true"
@@ -387,7 +466,7 @@ export function HeroSection() {
             <span>Replay Intro</span>
           </button>
           <p className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)] sm:block">
-            {SITE_INFO.creativeDirection} {"//"} SECTOR 01
+            ACT I {"//"} {SITE_INFO.creativeDirection}
           </p>
         </div>
       </div>

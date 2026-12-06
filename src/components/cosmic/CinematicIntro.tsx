@@ -803,7 +803,7 @@ export function CinematicIntro() {
           {/* High-Contrast Accessible Skip Intro Button (>= 44px touch target) */}
           <button
             type="button"
-            onClick={() => dismissIntro(false)}
+            onClick={() => dismissIntro(true)}
             aria-label="Skip cinematic introduction"
             className="focus-ring-nebula absolute right-4 top-4 z-20 inline-flex min-h-11 min-w-11 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[#0A0F1F]/88 px-4 py-2 font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-[var(--accent-blue)]/65 hover:text-white sm:right-8 sm:top-6"
           >

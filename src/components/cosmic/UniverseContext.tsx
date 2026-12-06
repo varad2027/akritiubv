@@ -40,6 +40,9 @@ export type CosmicSecretId =
   | "hub-core-overdrive"
   | "hidden-trajectory-cipher"
   | "laser-constellation-echo"
+  | "stellar-birth-chronometer"
+  | "constellation-lens-harmonic"
+  | "experiences-wavefront-sample"
   | "celestial-alignment"
   | "genesis-reveal";
 
@@ -145,6 +148,33 @@ export const DISCOVERY_CATALOG: readonly DiscoveryCatalogEntry[] = [
     clue: "Click or tap the glowing telemetry constellation nodes along any destination crest.",
     unlockedDetail: "Deep-space starfield echoed your harmonic input ripple.",
     accentColor: "#E879F9",
+  },
+  {
+    id: "stellar-birth-chronometer",
+    tier: 1,
+    tierLabel: "Surface",
+    title: "Stellar Birth Epoch",
+    clue: "Inspect the orbital Epoch beacon flanking the Hero newborn star core.",
+    unlockedDetail: "ACT I Genesis Epoch beacon synchronized with Sector 01.",
+    accentColor: "#F97316",
+  },
+  {
+    id: "constellation-lens-harmonic",
+    tier: 2,
+    tierLabel: "Hidden",
+    title: "Constellation Lens Aligned",
+    clue: "Trace three distinct event stars inside Homepage Act II Discovery Radar.",
+    unlockedDetail: "Eight-star festival radar aligned cleanly onto target frequencies.",
+    accentColor: "#38BDF8",
+  },
+  {
+    id: "experiences-wavefront-sample",
+    tier: 2,
+    tierLabel: "Hidden",
+    title: "Harmonic Wavefront Sampled",
+    clue: "Sample the experimental research standing wave inside Homepage Act III.",
+    unlockedDetail: "Chamber harmonic wavefront telemetry captured smoothly.",
+    accentColor: "#22D3EE",
   },
   {
     id: "celestial-alignment",

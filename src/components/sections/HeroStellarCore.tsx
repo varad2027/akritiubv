@@ -334,8 +334,27 @@ export function HeroStellarCore({ scrollYProgress }: HeroStellarCoreProps) {
           </span>
         </div>
 
-        <div
-          className="hidden will-change-transform xl:flex xl:items-center xl:gap-2 xl:rounded-md xl:border xl:border-white/10 xl:bg-[#05070E]/75 xl:px-3 xl:py-1.5 xl:backdrop-blur-md xl:absolute xl:bottom-20 xl:left-6"
+        <button
+          type="button"
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            setCoreSurgeId((n) => n + 1);
+            reportInteraction(2200);
+            emitCosmicPulse({
+              originX: (rect.left + rect.width * 0.5) / Math.max(1, window.innerWidth),
+              originY: (rect.top + rect.height * 0.5) / Math.max(1, window.innerHeight),
+              accentColor: "#F97316",
+              kind: "flare",
+            });
+            recordSecretDiscovery(
+              "stellar-birth-chronometer",
+              "Stellar Birth Epoch",
+              "ACT I Genesis Epoch beacon synchronized with Sector 01.",
+              "#F97316",
+            );
+          }}
+          aria-label="Inspect Genesis Epoch Beacon"
+          className="focus-ring-nebula pointer-events-auto hidden min-h-11 items-center gap-2 rounded-md border border-white/10 bg-[#05070E]/78 px-3 py-1.5 backdrop-blur-md transition-colors hover:border-[var(--accent-orange)]/65 hover:text-white xl:flex xl:absolute xl:bottom-20 xl:left-6"
           style={{
             transform:
               "translate3d(calc(var(--hs-px, 0px) * 1.15), calc(var(--hs-py, 0px) * 1.15), 0)",
@@ -345,7 +364,7 @@ export function HeroStellarCore({ scrollYProgress }: HeroStellarCoreProps) {
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-primary)]">
             {SITE_INFO.institution} {"//"} {SITE_INFO.datesLabel}
           </span>
-        </div>
+        </button>
         </div>
 
         {/* Accessible Interactive Stellar Core Hotspot */}
