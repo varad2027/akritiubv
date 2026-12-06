@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
@@ -653,13 +654,13 @@ export function WorkshopsSection() {
                     <span>Pulse Chamber Carrier</span>
                   </button>
 
-                  <a
-                    href="#events"
+                  <Link
+                    href="/events"
                     className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 border border-white/15 bg-[#080F22] px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] text-[var(--text-primary)] transition-colors hover:border-cyan-400/50 hover:text-cyan-200"
                   >
                     <span>Confirmed Events</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>

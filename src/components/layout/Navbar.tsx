@@ -3,29 +3,34 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Lock, Menu, Sparkles } from "lucide-react";
-import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
+import { motion } from "framer-motion";
+import { Lock, Menu, Orbit, Sparkles } from "lucide-react";
 import { DISCOVERY_CATALOG, useUniverse } from "@/components/cosmic/UniverseContext";
 import { MobileNav } from "@/components/layout/MobileNav";
 import {
-  ALL_SECTION_ITEMS,
-  PRIMARY_NAV_ITEMS,
-  SITE_INFO,
-  UNIVERSE_NAV_ITEMS,
-} from "@/lib/navigation";
+  ExploreUniverseHub,
+  OPEN_UNIVERSE_HUB_EVENT,
+} from "@/components/navigation/ExploreUniverseHub";
 import { NAVBAR_INDICATOR_SPRING } from "@/lib/motion";
+import { PRIMARY_NAV_ITEMS, SITE_INFO } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
+function isDestinationActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  if (href === "/events") {
+    return pathname === "/events" || pathname.startsWith("/events/");
+  }
+  return pathname === href;
+}
+
 /**
- * Global sticky navigation bar with smooth section navigation,
- * IntersectionObserver tracking across all 11 sections, an accessible
- * Universe disclosure menu, and clear CTA hierarchy.
+ * Global sticky Navigation 2.0 bar:
+ * - Clean 5-destination primary nav (`Home`, `Events`, `Experiences`, `Universe`, `Contact`)
+ * - Integrated `Explore Universe` hub launcher accessible across desktop, tablet & mobile
+ * - Telemetry discovery ledger, Register (Soon) status notice, and GPU scroll progress indicator
  */
 export function Navbar() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  const { triggerSectionCue } = usePageTransition();
   const {
     exploredEventIds,
     discoveredSecrets,
@@ -33,60 +38,20 @@ export function Navbar() {
     environmentLabel,
   } = useUniverse();
 
-  const [activeSection, setActiveSection] = useState<string>("hero");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [universeOpen, setUniverseOpen] = useState(false);
+  const [hubOpen, setHubOpen] = useState(false);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const [registerNoticeVisible, setRegisterNoticeVisible] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  const universeMenuRef = useRef<HTMLDivElement | null>(null);
   const discoveryMenuRef = useRef<HTMLDivElement | null>(null);
+  const registerMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const hubTriggerRef = useRef<HTMLButtonElement | null>(null);
   const scrollBarRef = useRef<HTMLDivElement | null>(null);
-  const manualTargetRef = useRef<{ id: string; until: number } | null>(null);
 
   useEffect(() => {
     let rafId = 0;
-
-    const resolveActiveSection = (): string => {
-      const y = window.scrollY;
-      if (y < 80) return "hero";
-
-      const elements = ALL_SECTION_ITEMS.map((item) =>
-        document.getElementById(item.id),
-      ).filter((el): el is HTMLElement => el !== null);
-
-      if (elements.length === 0) return "hero";
-
-      const footerEl = document.querySelector("footer");
-      const nearBottom =
-        window.innerHeight + y >= document.documentElement.scrollHeight - 160 ||
-        Boolean(footerEl && footerEl.getBoundingClientRect().top < window.innerHeight * 0.65);
-      if (nearBottom) {
-        const lastEl = elements[elements.length - 1];
-        if (lastEl && lastEl.getBoundingClientRect().top < window.innerHeight * 0.9) {
-          return lastEl.id;
-        }
-      }
-
-      const anchorY = Math.min(window.innerHeight * 0.34, 240);
-      const spanning = elements.find((el) => {
-        const rect = el.getBoundingClientRect();
-        return rect.top <= anchorY && rect.bottom > anchorY;
-      });
-      if (spanning) return spanning.id;
-
-      let candidate = elements[0].id;
-      for (const el of elements) {
-        if (el.getBoundingClientRect().top <= anchorY) {
-          candidate = el.id;
-        } else {
-          break;
-        }
-      }
-      return candidate;
-    };
 
     const syncScrollState = () => {
       rafId = 0;
@@ -100,18 +65,6 @@ export function Navbar() {
         const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
         scrollBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
       }
-
-      if (!isHome) return;
-
-      const lock = manualTargetRef.current;
-      if (lock && Date.now() < lock.until) {
-        setActiveSection((prev) => (prev === lock.id ? prev : lock.id));
-        return;
-      }
-      manualTargetRef.current = null;
-
-      const nextId = resolveActiveSection();
-      setActiveSection((prev) => (prev === nextId ? prev : nextId));
     };
 
     const scheduleSync = () => {
@@ -123,53 +76,49 @@ export function Navbar() {
     window.addEventListener("scroll", scheduleSync, { passive: true });
     window.addEventListener("resize", scheduleSync, { passive: true });
 
-    let observer: IntersectionObserver | null = null;
-    if (isHome) {
-      const elements = ALL_SECTION_ITEMS.map((item) =>
-        document.getElementById(item.id),
-      ).filter((el): el is HTMLElement => el !== null);
-
-      if (elements.length > 0) {
-        observer = new IntersectionObserver(scheduleSync, {
-          threshold: [0, 0.25, 0.5],
-        });
-        elements.forEach((el) => observer?.observe(el));
-      }
-    }
-
     return () => {
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", scheduleSync);
       window.removeEventListener("resize", scheduleSync);
-      observer?.disconnect();
     };
-  }, [isHome]);
+  }, [pathname]);
 
   useEffect(() => {
-    if (!registerNoticeVisible && !universeOpen && !discoveryOpen) return;
+    const handleOpenHub = () => {
+      setMobileOpen(false);
+      setDiscoveryOpen(false);
+      setRegisterNoticeVisible(false);
+      setHubOpen(true);
+    };
+
+    window.addEventListener(OPEN_UNIVERSE_HUB_EVENT, handleOpenHub);
+    return () => window.removeEventListener(OPEN_UNIVERSE_HUB_EVENT, handleOpenHub);
+  }, []);
+
+  useEffect(() => {
+    if (!registerNoticeVisible && !discoveryOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setRegisterNoticeVisible(false);
-        setUniverseOpen(false);
         setDiscoveryOpen(false);
       }
     };
 
     const handlePointerDown = (event: MouseEvent) => {
       if (
-        universeOpen &&
-        universeMenuRef.current &&
-        !universeMenuRef.current.contains(event.target as Node)
-      ) {
-        setUniverseOpen(false);
-      }
-      if (
         discoveryOpen &&
         discoveryMenuRef.current &&
         !discoveryMenuRef.current.contains(event.target as Node)
       ) {
         setDiscoveryOpen(false);
+      }
+      if (
+        registerNoticeVisible &&
+        registerMenuRef.current &&
+        !registerMenuRef.current.contains(event.target as Node)
+      ) {
+        setRegisterNoticeVisible(false);
       }
     };
 
@@ -179,44 +128,7 @@ export function Navbar() {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("mousedown", handlePointerDown);
     };
-  }, [registerNoticeVisible, universeOpen, discoveryOpen]);
-
-  const handleSectionSelect = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    id: string,
-    href: string,
-  ) => {
-    setUniverseOpen(false);
-    // Clear browser focus highlight after mouse click while preserving keyboard Tab focus
-    if (event.detail > 0) {
-      event.currentTarget.blur();
-    }
-
-    if (!isHome) return;
-
-    const target = document.getElementById(id);
-    if (!target) return;
-
-    event.preventDefault();
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    manualTargetRef.current = prefersReduced
-      ? null
-      : { id, until: Date.now() + 750 };
-    target.scrollIntoView({
-      behavior: prefersReduced ? "auto" : "smooth",
-      block: "start",
-    });
-    setActiveSection(id);
-    if (id !== "hero") {
-      triggerSectionCue(id);
-    }
-    window.history.replaceState(null, "", href);
-  };
-
-  const isUniverseSectionActive =
-    isHome && UNIVERSE_NAV_ITEMS.some((item) => item.id === activeSection);
+  }, [registerNoticeVisible, discoveryOpen]);
 
   return (
     <>
@@ -224,16 +136,15 @@ export function Navbar() {
         className={cn(
           "sticky top-0 z-40 border-b transition-colors duration-300",
           scrolled
-            ? "border-[var(--border-subtle)] bg-[#05070E]/88 backdrop-blur-md"
-            : "border-white/[0.06] bg-[#05070E]/60 backdrop-blur-sm",
+            ? "border-[var(--border-subtle)] bg-[#05070E]/90 backdrop-blur-md"
+            : "border-white/[0.06] bg-[#05070E]/68 backdrop-blur-sm",
         )}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
           {/* Brand Mark */}
           <Link
-            href={isHome ? "#hero" : "/"}
-            onClick={(e) => handleSectionSelect(e, "hero", "#hero")}
-            className="focus-ring-nebula group flex min-h-11 shrink-0 items-center gap-3 rounded-md py-1"
+            href="/"
+            className="focus-ring-nebula group flex min-h-11 shrink-0 items-center gap-2.5 rounded-md py-1 sm:gap-3"
             aria-label={`${SITE_INFO.name} — ${SITE_INFO.theme} (${SITE_INFO.institution})`}
           >
             <span
@@ -267,39 +178,43 @@ export function Navbar() {
               <span className="whitespace-nowrap font-display text-sm font-bold tracking-[0.08em] text-[var(--text-primary)] sm:text-base">
                 {SITE_INFO.name}
               </span>
-              <span className="mt-1 whitespace-nowrap font-mono text-[10px] tracking-[0.18em] text-[var(--text-secondary)] xl:tracking-[0.22em]">
-                {SITE_INFO.institution} {"//"} {SITE_INFO.theme}
+              <span className="mt-1 whitespace-nowrap font-mono text-[9px] tracking-[0.14em] text-[var(--text-secondary)] sm:text-[10px] sm:tracking-[0.18em]">
+                <span className="hidden min-[420px]:inline">
+                  {SITE_INFO.institution} {"// "}
+                </span>
+                {SITE_INFO.theme}
               </span>
             </span>
           </Link>
 
-          {/* Desktop Section Navigation */}
+          {/* Desktop 5-Destination Primary Navigation */}
           <nav
-            aria-label="Primary section navigation"
+            aria-label="Primary site navigation"
             className="hidden items-center gap-0.5 lg:flex xl:gap-1"
           >
             {PRIMARY_NAV_ITEMS.map((item) => {
-              const isActive = isHome && activeSection === item.id;
-              const targetHref = isHome ? item.href : `/${item.href}`;
+              const isActive = isDestinationActive(pathname, item.href);
 
               return (
                 <Link
                   key={item.id}
-                  href={targetHref}
-                  onClick={(e) => handleSectionSelect(e, item.id, item.href)}
-                  aria-current={isActive ? "location" : undefined}
+                  href={item.href}
+                  onClick={(e) => {
+                    if (e.detail > 0) e.currentTarget.blur();
+                  }}
+                  aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "focus-ring-nebula group relative inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-md px-2.5 py-2.5 text-xs font-medium tracking-wide transition-colors duration-200 xl:px-3 xl:text-sm",
+                    "focus-ring-nebula group relative inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-md px-3 py-2.5 text-sm font-medium tracking-wide transition-colors duration-200 xl:px-3.5",
                     isActive
                       ? "text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:bg-white/[0.06] hover:text-white",
+                      : "text-[var(--text-secondary)] hover:bg-white/[0.06] hover:text-white active:scale-[0.98]",
                   )}
                 >
                   <span className="relative z-10">{item.label}</span>
                   {!isActive && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-2.5 bottom-2 h-px origin-left scale-x-0 bg-gradient-to-r from-[var(--accent-blue)]/80 via-[var(--accent-violet)]/80 to-transparent opacity-0 transition-all duration-200 group-hover:scale-x-100 group-hover:opacity-100"
+                      className="pointer-events-none absolute inset-x-3 bottom-2 h-px origin-left scale-x-0 bg-gradient-to-r from-[var(--accent-blue)]/80 via-[var(--accent-violet)]/80 to-transparent opacity-0 transition-all duration-200 group-hover:scale-x-100 group-hover:opacity-100"
                     />
                   )}
                   {isActive && (
@@ -315,93 +230,31 @@ export function Navbar() {
                 </Link>
               );
             })}
-
-            {/* Universe Dropdown for Secondary Sections */}
-            <div ref={universeMenuRef} className="relative">
-              <button
-                type="button"
-                onClick={(e) => {
-                  if (e.detail > 0) e.currentTarget.blur();
-                  setUniverseOpen((prev) => !prev);
-                }}
-                aria-expanded={universeOpen}
-                aria-controls="desktop-universe-menu"
-                className={cn(
-                  "focus-ring-nebula relative inline-flex min-h-11 min-w-11 items-center justify-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2.5 text-xs font-medium tracking-wide transition-colors duration-200 xl:px-3 xl:text-sm",
-                  isUniverseSectionActive
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:bg-white/[0.06] hover:text-white",
-                )}
-              >
-                <span className="relative z-10">Universe</span>
-                <ChevronDown
-                  className={cn(
-                    "relative z-10 h-3.5 w-3.5 transition-transform duration-200",
-                    universeOpen && "rotate-180",
-                  )}
-                  aria-hidden="true"
-                />
-                {isUniverseSectionActive && (
-                  <motion.span
-                    layoutId="navbar-active-indicator"
-                    transition={NAVBAR_INDICATOR_SPRING}
-                    className="absolute inset-x-0 inset-y-1 -z-0 rounded-md border border-[var(--border-nebula)]/60 bg-[var(--accent-purple)]/16 shadow-[0_0_16px_rgba(168,85,247,0.22)]"
-                    aria-hidden="true"
-                  >
-                    <span className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-gradient-to-r from-[var(--accent-blue)] via-[var(--accent-violet)] to-[var(--accent-magenta)]" />
-                  </motion.span>
-                )}
-              </button>
-
-              <AnimatePresence>
-                {universeOpen && (
-                  <motion.div
-                    id="desktop-universe-menu"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.16 }}
-                    className="absolute right-0 top-12 z-50 w-44 rounded-xl border border-[var(--border-subtle)] bg-[#070B18]/96 p-1.5 shadow-2xl backdrop-blur-xl"
-                  >
-                    <ul className="space-y-1">
-                      {UNIVERSE_NAV_ITEMS.map((item) => {
-                        const isItemActive = isHome && activeSection === item.id;
-                        const targetHref = isHome ? item.href : `/${item.href}`;
-                        return (
-                          <li key={item.id}>
-                            <Link
-                              href={targetHref}
-                              onClick={(e) =>
-                                handleSectionSelect(e, item.id, item.href)
-                              }
-                              aria-current={isItemActive ? "location" : undefined}
-                              className={cn(
-                                "focus-ring-nebula flex min-h-11 items-center justify-between rounded-lg px-3 py-2.5 text-xs font-medium transition-colors",
-                                isItemActive
-                                  ? "bg-[var(--accent-purple)]/20 text-white"
-                                  : "text-[var(--text-secondary)] hover:bg-white/[0.05] hover:text-white",
-                              )}
-                            >
-                              <span>{item.label}</span>
-                              {isItemActive && (
-                                <span
-                                  className="h-1.5 w-1.5 rounded-full bg-[var(--accent-blue)]"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
           </nav>
 
-          {/* CTA Hierarchy, Discovery Indicator & Mobile Trigger */}
-          <div className="flex shrink-0 items-center gap-2">
+          {/* Explore Universe Hub, Discovery Ledger, Register CTA & Mobile Menu Trigger */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              ref={hubTriggerRef}
+              type="button"
+              onClick={() => {
+                setDiscoveryOpen(false);
+                setRegisterNoticeVisible(false);
+                setHubOpen(true);
+              }}
+              aria-expanded={hubOpen}
+              aria-controls="explore-universe-hub"
+              aria-label="Explore Universe interactive cosmic map"
+              className="focus-ring-nebula inline-flex min-h-11 min-w-11 items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-nebula)]/55 bg-gradient-to-r from-[var(--accent-purple)]/18 to-[var(--accent-blue)]/14 px-2.5 py-2 text-xs font-semibold tracking-wide text-[var(--text-primary)] transition-all hover:border-[var(--accent-blue)]/75 hover:brightness-110 active:scale-[0.98] sm:px-3.5"
+            >
+              <Orbit
+                className="h-4 w-4 shrink-0 text-[var(--accent-blue)]"
+                aria-hidden="true"
+              />
+              <span className="sm:hidden">Explore</span>
+              <span className="hidden sm:inline">Explore Universe</span>
+            </button>
+
             <div ref={discoveryMenuRef} className="relative hidden xl:block">
               <button
                 type="button"
@@ -468,7 +321,9 @@ export function Navbar() {
                             <span
                               className="font-mono text-[10px] font-semibold uppercase tracking-wider"
                               style={{
-                                color: unlocked ? entry.accentColor : "var(--text-secondary)",
+                                color: unlocked
+                                  ? entry.accentColor
+                                  : "var(--text-secondary)",
                               }}
                             >
                               {unlocked ? entry.title : `Locked · Tier ${entry.tier}`}
@@ -488,15 +343,7 @@ export function Navbar() {
               )}
             </div>
 
-            <Link
-              href={isHome ? "#events" : "/#events"}
-              onClick={(e) => handleSectionSelect(e, "events", "#events")}
-              className="focus-ring-nebula hidden min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-md border border-[var(--border-subtle)]/80 bg-[#070B18]/70 px-3.5 py-2 text-xs font-medium tracking-wide text-[var(--text-secondary)] transition-all hover:border-[var(--accent-blue)]/50 hover:text-[var(--text-primary)] active:scale-[0.98] xl:inline-flex"
-            >
-              All Events
-            </Link>
-
-            <div className="relative hidden sm:block">
+            <div ref={registerMenuRef} className="relative hidden sm:block">
               <button
                 type="button"
                 onClick={(e) => {
@@ -547,6 +394,7 @@ export function Navbar() {
             </button>
           </div>
         </div>
+
         {/* Zero-Re-Render GPU Scroll Horizon Progress Indicator */}
         <div
           ref={scrollBarRef}
@@ -557,14 +405,22 @@ export function Navbar() {
 
       <MobileNav
         isOpen={mobileOpen}
-        isHome={isHome}
-        activeSection={activeSection}
+        pathname={pathname}
         exploredCount={exploredEventIds.length}
         totalEventsCount={totalEventsCount}
         secretsCount={discoveredSecrets.length}
         returnFocusRef={mobileTriggerRef}
         onClose={() => setMobileOpen(false)}
-        onSectionSelect={handleSectionSelect}
+        onOpenExploreHub={() => {
+          setMobileOpen(false);
+          setHubOpen(true);
+        }}
+      />
+
+      <ExploreUniverseHub
+        isOpen={hubOpen}
+        onClose={() => setHubOpen(false)}
+        returnFocusRef={hubTriggerRef}
       />
     </>
   );

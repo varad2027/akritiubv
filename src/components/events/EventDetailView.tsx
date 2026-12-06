@@ -65,10 +65,10 @@ export function EventDetailView({
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
           <Link
-            href="/#events"
+            href="/events"
             className="focus-ring-nebula rounded px-1 py-0.5 transition-colors hover:text-[var(--text-primary)]"
           >
-            Explore Discoveries
+            Events
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
           <span aria-current="page" className="text-[var(--text-primary)]">
@@ -136,16 +136,16 @@ export function EventDetailView({
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
-                  href="/#events"
+                  href="/events"
                   data-warp-accent={primary}
                   className="focus-ring-nebula akriti-warp-source inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[#05070E]/75 px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-blue)]/60 hover:text-[var(--accent-blue)]"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>Back to Discoveries</span>
+                  <span>Back to Events</span>
                 </Link>
 
                 <Link
-                  href="/#constellation"
+                  href="/events#constellation"
                   data-warp-accent={primary}
                   className="focus-ring-nebula akriti-warp-source inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[#05070E]/55 px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-white/25 hover:text-white"
                 >
@@ -416,7 +416,7 @@ export function EventDetailView({
               </div>
 
               <Link
-                href="/#events"
+                href="/events"
                 className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[#0A0F1F]/75 px-4 py-2 font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] transition-colors hover:border-[var(--accent-blue)]/60 hover:text-[var(--accent-blue)]"
               >
                 <span>View All 8 Events</span>

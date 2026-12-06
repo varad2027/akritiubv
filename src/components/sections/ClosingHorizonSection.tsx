@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUp, Orbit, Sparkles } from "lucide-react";
+import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
 import { useUniverse } from "@/components/cosmic/UniverseContext";
 import { Reveal } from "@/components/motion/CosmicReveal";
 import { CONFIRMED_EVENTS } from "@/data/events";
@@ -36,6 +37,7 @@ const HORIZON_ORBIT_POINTS = [
  */
 export function ClosingHorizonSection() {
   const shouldReduceMotion = useReducedMotion();
+  const { navigateWithWarp } = usePageTransition();
   const {
     exploredEventIds,
     discoveredSecrets,
@@ -57,17 +59,26 @@ export function ClosingHorizonSection() {
       accentColor: "#F97316",
       kind: "meteor-shower",
     });
-    triggerSpecialTransition({
-      style: "gravitational-collapse",
-      accentColor: "#F97316",
-      secondaryColor: "#38BDF8",
-      durationMs: 740,
-    });
-    window.scrollTo({
-      top: 0,
-      behavior: shouldReduceMotion ? "auto" : "smooth",
-    });
-    window.history.replaceState(null, "", "#hero");
+    if (window.location.pathname === "/") {
+      triggerSpecialTransition({
+        style: "gravitational-collapse",
+        accentColor: "#F97316",
+        secondaryColor: "#38BDF8",
+        durationMs: 740,
+      });
+      window.scrollTo({
+        top: 0,
+        behavior: shouldReduceMotion ? "auto" : "smooth",
+      });
+      window.history.replaceState(null, "", "#hero");
+    } else {
+      navigateWithWarp("/", {
+        originX: 0.5,
+        originY: 0.72,
+        accentColor: "#F97316",
+        secondaryColor: "#A855F7",
+      });
+    }
   };
 
   const handleConvergence = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -270,7 +281,7 @@ export function ClosingHorizonSection() {
               whileTap={shouldReduceMotion ? undefined : interactiveButtonTap}
             >
               <Link
-                href="/#events"
+                href="/events"
                 className="focus-ring-nebula inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[var(--accent-purple)] via-[var(--accent-violet)] to-[var(--accent-blue)] px-6 py-3 text-sm font-semibold tracking-wide text-white shadow-[0_0_24px_rgba(124,58,237,0.32)] transition-all hover:brightness-110 active:scale-[0.985]"
               >
                 <span>Explore Discoveries</span>

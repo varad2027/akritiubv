@@ -276,12 +276,10 @@ export function HeroSection() {
                   />
                 )}
                 <Link
-                  href="#events"
-                  onClick={(e) => {
-                    setExploreRippleId((n) => n + 1);
-                    scrollToTarget(e, "events");
-                  }}
-                  className="focus-ring-nebula group relative inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-gradient-to-r from-[var(--accent-purple)] via-[var(--accent-violet)] to-[var(--accent-blue)] px-6 py-3 text-sm font-semibold tracking-wide text-white shadow-[0_0_28px_rgba(124,58,237,0.38)] transition-all duration-200 hover:shadow-[0_0_36px_rgba(56,189,248,0.45)] hover:brightness-110 sm:w-auto"
+                  href="/events"
+                  data-warp-accent="#38BDF8"
+                  onClick={() => setExploreRippleId((n) => n + 1)}
+                  className="focus-ring-nebula akriti-warp-source group relative inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-gradient-to-r from-[var(--accent-purple)] via-[var(--accent-violet)] to-[var(--accent-blue)] px-6 py-3 text-sm font-semibold tracking-wide text-white shadow-[0_0_28px_rgba(124,58,237,0.38)] transition-all duration-200 hover:shadow-[0_0_36px_rgba(56,189,248,0.45)] hover:brightness-110 sm:w-auto"
                 >
                   <span>Explore Events</span>
                   <ArrowRight
@@ -342,12 +340,12 @@ export function HeroSection() {
       </motion.div>
 
       {/* Bottom Scroll Conduit Indicator & Optional Intro Replay */}
-      <div className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 pb-6 sm:px-6 lg:px-8">
+      <div className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 pb-16 sm:gap-4 sm:px-6 sm:pb-6 lg:px-8">
         <a
-          href="#constellation"
-          onClick={(e) => scrollToTarget(e, "constellation")}
-          className="focus-ring-nebula group relative inline-flex min-h-11 items-center gap-3 rounded-md py-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-          aria-label="Scroll to Constellation Explorer section"
+          href="#home-highlights"
+          onClick={(e) => scrollToTarget(e, "home-highlights")}
+          className="focus-ring-nebula group relative inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-md py-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:gap-3"
+          aria-label="Scroll to navigation highlights"
         >
           <span
             aria-hidden="true"
@@ -369,7 +367,7 @@ export function HeroSection() {
             transition={ambientFloatTransition}
             className="inline-flex items-center gap-2"
           >
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em]">
+            <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.18em] sm:text-[11px] sm:tracking-[0.22em]">
               Scroll to Explore
             </span>
             <ArrowDown
@@ -379,11 +377,11 @@ export function HeroSection() {
           </motion.span>
         </a>
 
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-4">
           <button
             type="button"
             onClick={handleReplayIntro}
-            className="focus-ring-nebula inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[#0A0F1F]/65 px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-blue)]/50 hover:text-[var(--text-primary)] motion-reduce:hidden"
+            className="focus-ring-nebula inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[#0A0F1F]/65 px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-blue)]/50 hover:text-[var(--text-primary)] motion-reduce:hidden"
           >
             <RotateCw className="h-3 w-3 text-[var(--accent-blue)]" aria-hidden="true" />
             <span>Replay Intro</span>

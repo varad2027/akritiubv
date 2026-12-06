@@ -20,6 +20,7 @@ import {
   type SpecialTransitionEventDetail,
 } from "@/components/cosmic/UniverseContext";
 import { CONFIRMED_EVENTS } from "@/data/events";
+import { COSMIC_DESTINATIONS, LEGACY_HASH_TO_ROUTE } from "@/lib/navigation";
 import {
   COSMIC_WARP_EVENT,
   INTRO_COMPLETE_EVENT,
@@ -32,6 +33,9 @@ import {
 } from "@/lib/motion";
 
 const DIMENSIONAL_SECTION_IDS = new Set([
+  "home-highlights",
+  "constellation",
+  "schedule",
   "workshops",
   "sponsors",
   "gallery",
@@ -39,7 +43,6 @@ const DIMENSIONAL_SECTION_IDS = new Set([
   "about",
   "contact",
   "horizon",
-  "schedule",
 ]);
 
 interface PendingNavIntent {
@@ -61,6 +64,15 @@ interface PageTransitionContextValue {
   transitionAccent: string;
   transitionDirection: -1 | 1;
   triggerSectionCue: (sectionId: string) => void;
+  navigateWithWarp: (
+    href: string,
+    options?: {
+      originX?: number;
+      originY?: number;
+      accentColor?: string;
+      secondaryColor?: string;
+    },
+  ) => void;
 }
 
 const PageTransitionContext = createContext<PageTransitionContextValue>({
@@ -70,6 +82,7 @@ const PageTransitionContext = createContext<PageTransitionContextValue>({
   transitionAccent: "#38BDF8",
   transitionDirection: 1,
   triggerSectionCue: () => {},
+  navigateWithWarp: () => {},
 });
 
 function isEventPath(path: string): boolean {
@@ -82,7 +95,7 @@ function resolveSectionAccent(sectionId: string): {
 } {
   switch (sectionId) {
     case "workshops":
-      return { accentColor: "#38BDF8", secondaryColor: "#7C3AED" };
+      return { accentColor: "#22D3EE", secondaryColor: "#7C3AED" };
     case "sponsors":
       return { accentColor: "#38BDF8", secondaryColor: "#A855F7" };
     case "gallery":
@@ -107,12 +120,21 @@ function classifyRouteTransition(
   if (isEventPath(prevPath) && isEventPath(nextPath)) {
     return "between-events";
   }
-  const cleanHash = nextHash?.replace(/^#/, "") ?? "";
-  if (nextPath === "/" && DIMENSIONAL_SECTION_IDS.has(cleanHash)) {
-    return "to-section";
+  if (nextPath === "/events") {
+    return "to-events";
   }
-  if (isEventPath(prevPath) && nextPath === "/") {
-    return "to-home";
+  if (nextPath === "/experiences") {
+    return "to-experiences";
+  }
+  if (nextPath === "/universe") {
+    return "to-universe";
+  }
+  if (nextPath === "/contact") {
+    return "to-contact";
+  }
+  const cleanHash = nextHash?.replace(/^#/, "") ?? "";
+  if (nextPath === prevPath && DIMENSIONAL_SECTION_IDS.has(cleanHash)) {
+    return "to-section";
   }
   return "to-home";
 }
@@ -122,30 +144,42 @@ function resolveTransitionStyle(
   prevPath: string,
   directionSign: -1 | 1,
 ): TransitionStyle {
+  if (mode === "to-events") return "constellation-ignite";
+  if (mode === "to-experiences") return "research-portal";
+  if (mode === "to-universe") return "orbital-convergence";
+  if (mode === "to-contact") return "beacon-pulse";
   if (mode === "to-event") return "portal-activation";
   if (mode === "between-events") {
     return directionSign === -1 ? "spatial-folding" : "wormhole-traversal";
   }
   if (mode === "to-section") return "dimensional-displacement";
-  return isEventPath(prevPath) ? "gravitational-collapse" : "cosmic-ripple";
+  return isEventPath(prevPath) ? "gravitational-collapse" : "gravitational-collapse";
 }
 
-function resolveEventColors(path: string): {
+function resolveRouteColors(path: string): {
   accentColor: string;
   secondaryColor: string;
   index: number;
 } {
-  if (!isEventPath(path)) {
-    return { accentColor: "#38BDF8", secondaryColor: "#7C3AED", index: -1 };
+  if (isEventPath(path)) {
+    const slug = path.replace("/events/", "").split("/")[0];
+    const index = CONFIRMED_EVENTS.findIndex((evt) => evt.slug === slug);
+    const matched = index >= 0 ? CONFIRMED_EVENTS[index] : undefined;
+    return {
+      accentColor: matched?.constellationPosition.accentColor ?? "#38BDF8",
+      secondaryColor: matched?.visualIdentity.secondaryColor ?? "#7C3AED",
+      index,
+    };
   }
-  const slug = path.replace("/events/", "").split("/")[0];
-  const index = CONFIRMED_EVENTS.findIndex((evt) => evt.slug === slug);
-  const matched = index >= 0 ? CONFIRMED_EVENTS[index] : undefined;
-  return {
-    accentColor: matched?.constellationPosition.accentColor ?? "#38BDF8",
-    secondaryColor: matched?.visualIdentity.secondaryColor ?? "#7C3AED",
-    index,
-  };
+  const dest = COSMIC_DESTINATIONS.find((d) => d.href === path);
+  if (dest) {
+    return {
+      accentColor: dest.accentColor,
+      secondaryColor: dest.secondaryColor,
+      index: -1,
+    };
+  }
+  return { accentColor: "#F97316", secondaryColor: "#A855F7", index: -1 };
 }
 
 function markSectionArrived(sectionEl: HTMLElement | null) {
@@ -302,159 +336,60 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     [shouldReduceMotion],
   );
 
-  if (navState.path !== pathname) {
-    const intent = pendingIntent;
-    const currentHash =
-      typeof window !== "undefined" ? window.location.hash : "";
-    const mode =
-      intent && intent.targetPath === pathname
-        ? intent.mode
-        : classifyRouteTransition(navState.path, pathname, currentHash);
-
-    const colors =
-      mode === "to-home"
-        ? resolveEventColors(navState.path)
-        : mode === "to-section"
-          ? {
-              ...resolveSectionAccent(currentHash.replace(/^#/, "")),
-              index: -1,
-            }
-          : resolveEventColors(pathname);
-
-    let directionSign: -1 | 1 = 1;
-    if (mode === "between-events") {
-      if (intent && intent.targetPath === pathname) {
-        directionSign = intent.directionSign;
-      } else {
-        const prevIdx = resolveEventColors(navState.path).index;
-        const nextIdx = colors.index;
-        if (prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx) {
-          directionSign = nextIdx > prevIdx ? 1 : -1;
-        } else {
-          directionSign = navState.directionSign === 1 ? -1 : 1;
-        }
-      }
-    }
-
-    setNavState({
-      path: pathname,
-      mode,
-      accentColor: intent?.accentColor ?? colors.accentColor,
-      directionSign,
-    });
-  }
-
-  // Intercept clicks for smooth hash navigation + click-time outgoing warp choreography
-  useEffect(() => {
-    const handlePopState = () => {
-      isPopStateRef.current = true;
-      pendingIntentRef.current = null;
-      setPendingIntent(null);
-      if (pendingNavTimerRef.current !== null) {
-        window.clearTimeout(pendingNavTimerRef.current);
-        pendingNavTimerRef.current = null;
-      }
-      setTransitionPhase("idle");
-    };
-
-    const handleLinkClick = (event: MouseEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
-
-      const anchor = (event.target as HTMLElement | null)?.closest("a[href]");
-      if (!anchor || !(anchor instanceof HTMLAnchorElement)) return;
-      if (anchor.hasAttribute("download")) return;
-      const targetAttr = anchor.getAttribute("target");
-      if (targetAttr && targetAttr !== "_self") return;
-
-      const rawHref = anchor.getAttribute("href");
-      if (!rawHref || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) {
-        return;
-      }
-
-      let resolvedUrl: URL;
-      try {
-        resolvedUrl = new URL(anchor.href, window.location.href);
-      } catch {
-        return;
-      }
-
-      if (resolvedUrl.origin !== window.location.origin) return;
-
+  const triggerRouteWarp = useCallback(
+    (
+      targetPath: string,
+      targetHash: string,
+      options?: {
+        originX?: number;
+        originY?: number;
+        accentColor?: string;
+        secondaryColor?: string;
+      },
+    ) => {
       const currentPath = window.location.pathname;
-      const targetPath = resolvedUrl.pathname;
-      const targetHash = resolvedUrl.hash;
       const reduced =
         Boolean(shouldReduceMotion) ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const fullDestination = `${targetPath}${targetHash}`;
 
-      // 1. Same-page hash navigation on `/` or current path
-      if (targetPath === currentPath && targetHash.length > 1) {
-        const hashId = targetHash.slice(1);
-        const sectionEl = document.getElementById(hashId);
-        if (!sectionEl) return;
-
-        event.preventDefault();
-        sectionEl.scrollIntoView({
-          behavior: reduced ? "auto" : "smooth",
-          block: "start",
-        });
-        window.history.replaceState(null, "", targetHash);
-        triggerSectionCue(hashId);
-        return;
-      }
-
-      // Same route without meaningful hash change: avoid duplicate warp
       if (targetPath === currentPath) {
+        if (targetHash.length > 1) {
+          const hashId = targetHash.slice(1);
+          const sectionEl = document.getElementById(hashId);
+          if (sectionEl) {
+            sectionEl.scrollIntoView({
+              behavior: reduced ? "auto" : "smooth",
+              block: "start",
+            });
+            window.history.replaceState(null, "", targetHash);
+            triggerSectionCue(hashId);
+            return;
+          }
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: reduced ? "auto" : "smooth" });
         return;
       }
 
-      // 2. Cross-route App Router navigation with outgoing illumination & pull-in
       const mode = classifyRouteTransition(currentPath, targetPath, targetHash);
       const outgoingDelay = ROUTE_OUTGOING_DELAYS_MS[mode];
 
       if (reduced || outgoingDelay <= 0) {
+        router.push(fullDestination);
         return;
       }
 
-      const rect = anchor.getBoundingClientRect();
-      const rawOriginX =
-        rect.width > 0
-          ? (rect.left + rect.width * 0.5) / Math.max(1, window.innerWidth)
-          : event.clientX / Math.max(1, window.innerWidth);
-      const rawOriginY =
-        rect.height > 0
-          ? (rect.top + rect.height * 0.5) / Math.max(1, window.innerHeight)
-          : event.clientY / Math.max(1, window.innerHeight);
+      clearScheduledTimers();
 
-      const originX = clampOriginCoord(rawOriginX || 0.5);
-      const originY = clampOriginCoord(rawOriginY || 0.45);
-
-      const targetColors =
-        mode === "to-home"
-          ? resolveEventColors(currentPath)
-          : mode === "to-section"
-            ? {
-                ...resolveSectionAccent(targetHash.replace(/^#/, "")),
-                index: -1,
-              }
-            : resolveEventColors(targetPath);
-
-      const explicitAccent = anchor.getAttribute("data-warp-accent");
-      const accentColor = explicitAccent || targetColors.accentColor;
-      const secondaryColor = targetColors.secondaryColor;
+      const originX = clampOriginCoord(options?.originX ?? 0.5);
+      const originY = clampOriginCoord(options?.originY ?? 0.45);
+      const targetColors = resolveRouteColors(targetPath);
+      const accentColor = options?.accentColor || targetColors.accentColor;
+      const secondaryColor = options?.secondaryColor || targetColors.secondaryColor;
 
       let directionSign: -1 | 1 = 1;
       if (mode === "between-events") {
-        const prevIdx = resolveEventColors(currentPath).index;
+        const prevIdx = resolveRouteColors(currentPath).index;
         betweenEventsCountRef.current += 1;
         if (
           prevIdx >= 0 &&
@@ -466,11 +401,6 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
           directionSign = betweenEventsCountRef.current % 2 === 0 ? 1 : -1;
         }
       }
-
-      event.preventDefault();
-      clearScheduledTimers();
-
-      illuminateSourceElement(anchor);
 
       const style = resolveTransitionStyle(mode, currentPath, directionSign);
 
@@ -520,20 +450,177 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         }),
       );
 
-      const fullDestination = `${resolvedUrl.pathname}${resolvedUrl.search}${resolvedUrl.hash}`;
       pendingNavTimerRef.current = window.setTimeout(() => {
         pendingNavTimerRef.current = null;
         router.push(fullDestination);
       }, outgoingDelay);
 
-      // Fail-safe guard: never allow outgoing transform or overlay to remain stuck
       failsafeTimerRef.current = window.setTimeout(() => {
         failsafeTimerRef.current = null;
         pendingIntentRef.current = null;
         setPendingIntent(null);
         setTransitionPhase("idle");
         setOverlayBurst(null);
-      }, outgoingDelay + 950);
+      }, outgoingDelay + 900);
+    },
+    [clearScheduledTimers, router, shouldReduceMotion, triggerSectionCue],
+  );
+
+  const navigateWithWarp = useCallback(
+    (
+      href: string,
+      options?: {
+        originX?: number;
+        originY?: number;
+        accentColor?: string;
+        secondaryColor?: string;
+      },
+    ) => {
+      try {
+        const resolved = new URL(href, window.location.origin);
+        triggerRouteWarp(`${resolved.pathname}${resolved.search}`, resolved.hash, options);
+      } catch {
+        triggerRouteWarp(href, "", options);
+      }
+    },
+    [triggerRouteWarp],
+  );
+
+  if (navState.path !== pathname) {
+    const intent = pendingIntent;
+    const currentHash =
+      typeof window !== "undefined" ? window.location.hash : "";
+    const mode =
+      intent && intent.targetPath === pathname
+        ? intent.mode
+        : classifyRouteTransition(navState.path, pathname, currentHash);
+
+    const colors =
+      mode === "to-section"
+        ? {
+            ...resolveSectionAccent(currentHash.replace(/^#/, "")),
+            index: -1,
+          }
+        : resolveRouteColors(pathname);
+
+    let directionSign: -1 | 1 = 1;
+    if (mode === "between-events") {
+      if (intent && intent.targetPath === pathname) {
+        directionSign = intent.directionSign;
+      } else {
+        const prevIdx = resolveRouteColors(navState.path).index;
+        const nextIdx = colors.index;
+        if (prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx) {
+          directionSign = nextIdx > prevIdx ? 1 : -1;
+        } else {
+          directionSign = navState.directionSign === 1 ? -1 : 1;
+        }
+      }
+    }
+
+    setNavState({
+      path: pathname,
+      mode,
+      accentColor: intent?.accentColor ?? colors.accentColor,
+      directionSign,
+    });
+  }
+
+  // Intercept clicks for smooth hash navigation + click-time outgoing warp choreography
+  useEffect(() => {
+    const handlePopState = () => {
+      isPopStateRef.current = true;
+      pendingIntentRef.current = null;
+      setPendingIntent(null);
+      clearScheduledTimers();
+      setTransitionPhase("idle");
+      setOverlayBurst(null);
+    };
+
+    const handleLinkClick = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const anchor = (event.target as HTMLElement | null)?.closest("a[href]");
+      if (!anchor || !(anchor instanceof HTMLAnchorElement)) return;
+      if (anchor.hasAttribute("download")) return;
+      const targetAttr = anchor.getAttribute("target");
+      if (targetAttr && targetAttr !== "_self") return;
+
+      const rawHref = anchor.getAttribute("href");
+      if (!rawHref || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) {
+        return;
+      }
+
+      let resolvedUrl: URL;
+      try {
+        resolvedUrl = new URL(anchor.href, window.location.href);
+      } catch {
+        return;
+      }
+
+      if (resolvedUrl.origin !== window.location.origin) return;
+
+      const currentPath = window.location.pathname;
+      const targetPath = resolvedUrl.pathname;
+      const targetHash = resolvedUrl.hash;
+      const reduced =
+        Boolean(shouldReduceMotion) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // 1. Same-page hash navigation on current route
+      if (targetPath === currentPath && targetHash.length > 1) {
+        const hashId = targetHash.slice(1);
+        const sectionEl = document.getElementById(hashId);
+        if (!sectionEl) return;
+
+        event.preventDefault();
+        sectionEl.scrollIntoView({
+          behavior: reduced ? "auto" : "smooth",
+          block: "start",
+        });
+        window.history.replaceState(null, "", targetHash);
+        triggerSectionCue(hashId);
+        return;
+      }
+
+      if (targetPath === currentPath) {
+        return;
+      }
+
+      const mode = classifyRouteTransition(currentPath, targetPath, targetHash);
+      const outgoingDelay = ROUTE_OUTGOING_DELAYS_MS[mode];
+      if (reduced || outgoingDelay <= 0) {
+        return;
+      }
+
+      event.preventDefault();
+      illuminateSourceElement(anchor);
+
+      const rect = anchor.getBoundingClientRect();
+      const originX =
+        rect.width > 0
+          ? (rect.left + rect.width * 0.5) / Math.max(1, window.innerWidth)
+          : event.clientX / Math.max(1, window.innerWidth);
+      const originY =
+        rect.height > 0
+          ? (rect.top + rect.height * 0.5) / Math.max(1, window.innerHeight)
+          : event.clientY / Math.max(1, window.innerHeight);
+
+      const explicitAccent = anchor.getAttribute("data-warp-accent") ?? undefined;
+      triggerRouteWarp(`${targetPath}${resolvedUrl.search}`, targetHash, {
+        originX,
+        originY,
+        accentColor: explicitAccent,
+      });
     };
 
     window.addEventListener("popstate", handlePopState);
@@ -543,7 +630,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("popstate", handlePopState);
       document.removeEventListener("click", handleLinkClick, { capture: true });
     };
-  }, [clearScheduledTimers, router, shouldReduceMotion, triggerSectionCue]);
+  }, [clearScheduledTimers, shouldReduceMotion, triggerRouteWarp, triggerSectionCue]);
 
   // Reliable one-time initial direct-hash scroll on mount (accounts for intro curtain,
   // dynamic layout settling, and browser Back/Forward scroll restoration).
@@ -562,6 +649,15 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     }
 
     const hashId = decodeURIComponent(initialHash.slice(1));
+
+    // Legacy homepage bookmark / deep-section hash compatibility (`/#workshops` -> `/experiences#workshops`)
+    if (window.location.pathname === "/") {
+      const mappedRoute = LEGACY_HASH_TO_ROUTE[hashId];
+      if (mappedRoute && mappedRoute !== "/" && !document.getElementById(hashId)) {
+        router.replace(mappedRoute);
+        return;
+      }
+    }
     let cancelled = false;
     let raf1 = 0;
     let raf2 = 0;
@@ -682,7 +778,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     }
 
     return cancel;
-  }, []);
+  }, [router]);
 
   // Execute destination entrance & scroll positioning on route mount
   useEffect(() => {
@@ -724,18 +820,27 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     // Batch 1 preservation: Reset scroll cleanly to top (or target hash) on forward
     // navigations, while preserving native browser Back/Forward scroll restoration.
     let scrollFixFrame = 0;
+    let scrollFixVerify = 0;
     let arrivedSection: HTMLElement | null = null;
     if (!isPopNavigation) {
       const activeHash = window.location.hash;
       if (activeHash && activeHash.length > 1) {
-        const hashId = activeHash.slice(1);
+        const hashId = decodeURIComponent(activeHash.slice(1));
         scrollFixFrame = window.requestAnimationFrame(() => {
           const sectionEl = document.getElementById(hashId);
           arrivedSection = sectionEl;
           sectionEl?.scrollIntoView({ behavior: "auto", block: "start" });
+          const expectedTop = sectionEl?.getBoundingClientRect().top ?? 72;
           if (mode === "to-section" && sectionEl) {
             markSectionArrived(sectionEl);
           }
+          scrollFixVerify = window.setTimeout(() => {
+            const latest = document.getElementById(hashId);
+            if (!latest) return;
+            if (Math.abs(latest.getBoundingClientRect().top - expectedTop) > 8) {
+              latest.scrollIntoView({ behavior: "auto", block: "start" });
+            }
+          }, 220);
         });
       } else {
         window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -757,23 +862,22 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         window.cancelAnimationFrame(clearPendingFrame);
         window.cancelAnimationFrame(clearReducedFrame);
         if (scrollFixFrame !== 0) window.cancelAnimationFrame(scrollFixFrame);
+        if (scrollFixVerify !== 0) window.clearTimeout(scrollFixVerify);
       };
     }
 
     const durationMs = ROUTE_WARP_DURATIONS[mode];
     const eventColors =
-      mode === "to-home"
-        ? resolveEventColors(navState.path)
-        : mode === "to-section"
-          ? {
-              ...resolveSectionAccent(
-                typeof window !== "undefined"
-                  ? window.location.hash.replace(/^#/, "")
-                  : "",
-              ),
-              index: -1,
-            }
-          : resolveEventColors(navState.path);
+      mode === "to-section"
+        ? {
+            ...resolveSectionAccent(
+              typeof window !== "undefined"
+                ? window.location.hash.replace(/^#/, "")
+                : "",
+            ),
+            index: -1,
+          }
+        : resolveRouteColors(navState.path);
 
     const accentColor = intent?.accentColor ?? navState.accentColor ?? eventColors.accentColor;
     const secondaryColor = intent?.secondaryColor ?? eventColors.secondaryColor;
@@ -829,6 +933,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     return () => {
       window.cancelAnimationFrame(clearPendingFrame);
       if (scrollFixFrame !== 0) window.cancelAnimationFrame(scrollFixFrame);
+      if (scrollFixVerify !== 0) window.clearTimeout(scrollFixVerify);
       window.cancelAnimationFrame(startFrame);
     };
   }, [navState.path, navState.mode, navState.accentColor, navState.directionSign, shouldReduceMotion]);
@@ -898,6 +1003,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         transitionAccent: activeAccent,
         transitionDirection: activeDirection,
         triggerSectionCue,
+        navigateWithWarp,
       }}
     >
       {children}

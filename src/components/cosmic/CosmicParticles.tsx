@@ -517,7 +517,14 @@ export function CosmicParticles() {
         if (isActiveWarp && isWarpParticipant) {
           const streakColor = p.depth > 0.62 ? warpAccentRgb : p.color;
 
-          if (warpMode === "to-event" || warpMode === "to-home") {
+          if (
+            warpMode === "to-event" ||
+            warpMode === "to-home" ||
+            warpMode === "to-events" ||
+            warpMode === "to-experiences" ||
+            warpMode === "to-universe" ||
+            warpMode === "to-contact"
+          ) {
             const originX = warpMode === "to-event" ? centerX : viewportCenterX;
             const originY = warpMode === "to-event" ? centerY : viewportCenterY;
             const dx = drawX - originX;

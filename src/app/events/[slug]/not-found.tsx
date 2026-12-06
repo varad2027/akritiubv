@@ -21,14 +21,14 @@ export default function EventNotFound() {
         </p>
         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
           <Link
-            href="/#events"
+            href="/events"
             className="focus-ring-nebula inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[var(--border-nebula)] bg-[var(--accent-purple)]/20 px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-purple)]/30"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Explore Discoveries</span>
+            <span>Explore Events</span>
           </Link>
           <Link
-            href="/#constellation"
+            href="/events#constellation"
             className="focus-ring-nebula inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[#05070E]/75 px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-white"
           >
             <Compass className="h-4 w-4 text-[var(--accent-blue)]" aria-hidden="true" />

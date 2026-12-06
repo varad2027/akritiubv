@@ -20,13 +20,19 @@ export default function NotFound() {
           The requested sector on {SITE_INFO.name} ({SITE_INFO.theme}) does not exist yet
           or is scheduled for an upcoming implementation milestone.
         </p>
-        <div className="mt-7 flex justify-center">
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Link
             href="/"
-            className="focus-ring-nebula inline-flex items-center gap-2 rounded-md border border-[var(--border-nebula)] bg-[var(--accent-purple)]/20 px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-purple)]/30"
+            className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--border-nebula)] bg-[var(--accent-purple)]/20 px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-purple)]/30"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Return to Base</span>
+            <span>Return to Home</span>
+          </Link>
+          <Link
+            href="/events"
+            className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[#05070E]/75 px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-white"
+          >
+            <span>Explore Events</span>
           </Link>
         </div>
       </div>

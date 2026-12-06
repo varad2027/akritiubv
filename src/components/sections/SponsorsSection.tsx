@@ -157,7 +157,7 @@ export function SponsorsSection() {
             </div>
 
             <Link
-              href="#contact"
+              href="/contact"
               className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-[var(--border-subtle)] bg-[#070B18]/85 px-5 py-2 font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] transition-colors hover:border-[var(--accent-blue)]/60 hover:text-[var(--accent-blue)] lg:self-auto"
             >
               <span>Partner Inquiries</span>

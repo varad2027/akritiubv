@@ -26,6 +26,10 @@ interface CosmicTransitionOverlayProps {
 
 function resolveDefaultStyle(burst: ActiveOverlayBurst): TransitionStyle {
   if (burst.style) return burst.style;
+  if (burst.mode === "to-events") return "constellation-ignite";
+  if (burst.mode === "to-experiences") return "research-portal";
+  if (burst.mode === "to-universe") return "orbital-convergence";
+  if (burst.mode === "to-contact") return "beacon-pulse";
   if (burst.mode === "to-event") return "portal-activation";
   if (burst.mode === "between-events") {
     return burst.directionSign === -1 ? "spatial-folding" : "wormhole-traversal";
@@ -77,16 +81,20 @@ export function CosmicTransitionOverlay({
             transition={{
               duration:
                 burst.phase === "outgoing"
-                  ? 0.3
+                  ? 0.22
                   : resolvedStyle === "stellar-ignition"
                     ? 0.72
-                    : burst.mode === "to-event"
-                      ? 0.64
-                      : burst.mode === "to-home"
-                        ? 0.6
+                    : burst.mode === "to-events" ||
+                        burst.mode === "to-experiences" ||
+                        burst.mode === "to-universe" ||
+                        burst.mode === "to-contact" ||
+                        burst.mode === "to-home"
+                      ? 0.52
+                      : burst.mode === "to-event"
+                        ? 0.62
                         : burst.mode === "between-events"
-                          ? 0.56
-                          : 0.48,
+                          ? 0.54
+                          : 0.46,
               ease: COSMIC_EASE,
             }}
             className="absolute inset-0 flex items-center justify-center"
@@ -96,17 +104,136 @@ export function CosmicTransitionOverlay({
               className="absolute inset-0"
               style={{
                 background:
-                  resolvedStyle === "portal-activation"
-                    ? `radial-gradient(circle at ${focalX} ${focalY}, ${burst.accentColor}4D 0%, rgba(124, 58, 237, 0.34) 28%, rgba(30, 58, 138, 0.22) 56%, rgba(5, 7, 14, 0.36) 92%)`
-                    : resolvedStyle === "wormhole-traversal" || resolvedStyle === "spatial-folding"
-                      ? `radial-gradient(circle at 50% 48%, ${burst.accentColor}44 0%, ${burst.secondaryColor}30 34%, rgba(15, 23, 42, 0.28) 64%, rgba(5, 7, 14, 0.34) 92%)`
-                      : resolvedStyle === "gravitational-collapse"
-                        ? "radial-gradient(circle at 50% 48%, rgba(249, 115, 22, 0.38) 0%, rgba(168, 85, 247, 0.3) 32%, rgba(56, 189, 248, 0.2) 58%, rgba(5, 7, 14, 0.34) 92%)"
-                        : resolvedStyle === "stellar-ignition"
-                          ? `radial-gradient(circle at 50% 46%, rgba(255,247,237,0.42) 0%, ${burst.accentColor}38 26%, rgba(168, 85, 247, 0.22) 52%, transparent 80%)`
-                          : `radial-gradient(ellipse 90% 48% at 50% 40%, ${burst.accentColor}30 0%, rgba(124, 58, 237, 0.16) 48%, transparent 82%)`,
+                  resolvedStyle === "constellation-ignite"
+                    ? "radial-gradient(circle at 50% 45%, rgba(56,189,248,0.28) 0%, rgba(124,58,237,0.22) 42%, rgba(5,7,14,0.34) 90%)"
+                    : resolvedStyle === "research-portal"
+                      ? "radial-gradient(circle at 50% 48%, rgba(34,211,238,0.3) 0%, rgba(232,121,249,0.18) 44%, rgba(5,7,14,0.34) 90%)"
+                      : resolvedStyle === "orbital-convergence"
+                        ? "radial-gradient(circle at 50% 48%, rgba(168,85,247,0.3) 0%, rgba(56,189,248,0.2) 44%, rgba(5,7,14,0.34) 90%)"
+                        : resolvedStyle === "beacon-pulse"
+                          ? "radial-gradient(circle at 50% 48%, rgba(249,115,22,0.28) 0%, rgba(56,189,248,0.2) 44%, rgba(5,7,14,0.32) 90%)"
+                          : resolvedStyle === "portal-activation"
+                            ? `radial-gradient(circle at ${focalX} ${focalY}, ${burst.accentColor}4D 0%, rgba(124, 58, 237, 0.34) 28%, rgba(30, 58, 138, 0.22) 56%, rgba(5, 7, 14, 0.36) 92%)`
+                            : resolvedStyle === "wormhole-traversal" || resolvedStyle === "spatial-folding"
+                              ? `radial-gradient(circle at 50% 48%, ${burst.accentColor}44 0%, ${burst.secondaryColor}30 34%, rgba(15, 23, 42, 0.28) 64%, rgba(5, 7, 14, 0.34) 92%)`
+                              : resolvedStyle === "gravitational-collapse"
+                                ? "radial-gradient(circle at 50% 48%, rgba(249, 115, 22, 0.38) 0%, rgba(168, 85, 247, 0.3) 32%, rgba(56, 189, 248, 0.2) 58%, rgba(5, 7, 14, 0.34) 92%)"
+                                : resolvedStyle === "stellar-ignition"
+                                  ? `radial-gradient(circle at 50% 46%, rgba(255,247,237,0.42) 0%, ${burst.accentColor}38 26%, rgba(168, 85, 247, 0.22) 52%, transparent 80%)`
+                                  : `radial-gradient(ellipse 90% 48% at 50% 40%, ${burst.accentColor}30 0%, rgba(124, 58, 237, 0.16) 48%, transparent 82%)`,
               }}
             />
+
+            {/* D1. Constellation Ignite (Home -> Events) */}
+            {resolvedStyle === "constellation-ignite" && (
+              <motion.svg
+                viewBox="0 0 320 220"
+                initial={{ opacity: 0, scale: burst.phase === "outgoing" ? 0.88 : 1.06 }}
+                animate={{
+                  opacity: burst.phase === "outgoing" ? [0, 0.9] : [0.9, 0.75, 0],
+                  scale: burst.phase === "outgoing" ? 1 : 1.18,
+                }}
+                transition={{
+                  duration: burst.phase === "outgoing" ? 0.21 : 0.5,
+                  ease: COSMIC_EASE,
+                }}
+                className="h-56 w-80 will-change-transform sm:h-64 sm:w-96"
+              >
+                <motion.path
+                  d="M44 134 L106 76 L162 114 L224 58 L276 122 L162 114 L118 168 L44 134"
+                  fill="none"
+                  stroke="#38BDF8"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.36, ease: COSMIC_EASE }}
+                />
+                {[
+                  [44, 134],
+                  [106, 76],
+                  [162, 114],
+                  [224, 58],
+                  [276, 122],
+                  [118, 168],
+                ].map(([cx, cy], idx) => (
+                  <circle
+                    key={idx}
+                    cx={cx}
+                    cy={cy}
+                    r={idx === 2 ? 4.5 : 3}
+                    fill={idx === 2 ? "#F97316" : "#E0F2FE"}
+                  />
+                ))}
+              </motion.svg>
+            )}
+
+            {/* D2. Research Portal (Events -> Experiences) */}
+            {resolvedStyle === "research-portal" && (
+              <motion.div
+                initial={{
+                  scale: burst.phase === "outgoing" ? 0.68 : 0.42,
+                  rotate: -18,
+                  opacity: 0,
+                }}
+                animate={{
+                  scale: burst.phase === "outgoing" ? 1.12 : 1.85,
+                  rotate: 22,
+                  opacity: burst.phase === "outgoing" ? [0, 0.9] : [0.88, 0.72, 0],
+                }}
+                transition={{
+                  duration: burst.phase === "outgoing" ? 0.21 : 0.5,
+                  ease: COSMIC_EASE,
+                }}
+                className="relative h-64 w-64 will-change-transform sm:h-72 sm:w-72"
+              >
+                <div className="absolute inset-2 rounded-full border border-cyan-400/75" />
+                <div className="absolute inset-10 rotate-45 rounded-2xl border border-dashed border-fuchsia-400/70" />
+                <div className="absolute inset-20 rounded-full border border-white/60" />
+              </motion.div>
+            )}
+
+            {/* D3. Orbital Convergence (Experiences -> Universe) */}
+            {resolvedStyle === "orbital-convergence" && (
+              <motion.div
+                initial={{
+                  scale: burst.phase === "outgoing" ? 1.45 : 0.48,
+                  opacity: 0,
+                }}
+                animate={{
+                  scale: burst.phase === "outgoing" ? 0.62 : 1.75,
+                  opacity: burst.phase === "outgoing" ? [0, 0.9] : [0.9, 0.72, 0],
+                }}
+                transition={{
+                  duration: burst.phase === "outgoing" ? 0.22 : 0.52,
+                  ease: COSMIC_EASE,
+                }}
+                className="relative h-72 w-72 will-change-transform sm:h-80 sm:w-80"
+              >
+                <div className="absolute inset-0 -rotate-12 rounded-full border border-violet-400/70" />
+                <div className="absolute inset-8 rotate-12 rounded-full border border-dashed border-sky-400/75" />
+                <div className="absolute inset-20 rounded-full border border-orange-300/65" />
+              </motion.div>
+            )}
+
+            {/* D4. Communication Beacon Pulse (Universe -> Contact) */}
+            {resolvedStyle === "beacon-pulse" && (
+              <motion.div
+                initial={{ scale: 0.35, opacity: 0.92 }}
+                animate={{
+                  scale: burst.phase === "outgoing" ? 1.25 : 2.1,
+                  opacity: burst.phase === "outgoing" ? [0, 0.92] : [0.92, 0.65, 0],
+                }}
+                transition={{
+                  duration: burst.phase === "outgoing" ? 0.2 : 0.48,
+                  ease: COSMIC_EASE,
+                }}
+                className="relative h-64 w-64 rounded-full border-2 border-orange-400/80 will-change-transform sm:h-72 sm:w-72"
+              >
+                <div className="absolute inset-6 rounded-full border border-sky-400/75" />
+                <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-sky-300/80 to-transparent" />
+              </motion.div>
+            )}
 
             {/* 1. Portal Activation (Homepage -> Event Detail) */}
             {resolvedStyle === "portal-activation" && (

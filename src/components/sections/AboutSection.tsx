@@ -413,7 +413,7 @@ export function AboutSection() {
             {/* Final Chapter Action Route back to Events or forward to Comms */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
-                href="#events"
+                href="/events"
                 className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--accent-purple)] to-[var(--accent-blue)] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-all hover:brightness-110 active:scale-[0.985]"
               >
                 <Compass className="h-3.5 w-3.5" aria-hidden="true" />
@@ -421,7 +421,7 @@ export function AboutSection() {
               </Link>
 
               <Link
-                href="#contact"
+                href="/contact"
                 className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 bg-[#070B18]/85 px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] transition-colors hover:border-[var(--accent-blue)]/60 hover:text-[var(--accent-blue)] active:scale-[0.985]"
               >
                 <span>Establish Connection</span>

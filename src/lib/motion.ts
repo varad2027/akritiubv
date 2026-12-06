@@ -121,6 +121,10 @@ export const SUPERNOVA_TIMING = {
 
 export type RouteTransitionMode =
   | "idle"
+  | "to-events"
+  | "to-experiences"
+  | "to-universe"
+  | "to-contact"
   | "to-event"
   | "to-home"
   | "between-events"
@@ -128,6 +132,10 @@ export type RouteTransitionMode =
 
 /** Curated visual transition choreography selected by origin, destination & narrative context */
 export type TransitionStyle =
+  | "constellation-ignite"
+  | "research-portal"
+  | "orbital-convergence"
+  | "beacon-pulse"
   | "portal-activation"
   | "wormhole-traversal"
   | "spatial-folding"
@@ -301,9 +309,13 @@ export const ROUTE_OUTGOING_DELAYS_MS: Record<
   Exclude<RouteTransitionMode, "idle">,
   number
 > = {
-  "to-event": 310,
-  "to-home": 300,
-  "between-events": 270,
+  "to-events": 210,
+  "to-experiences": 210,
+  "to-universe": 220,
+  "to-contact": 200,
+  "to-event": 280,
+  "to-home": 210,
+  "between-events": 250,
   "to-section": 0,
 };
 
@@ -311,24 +323,44 @@ export const ROUTE_WARP_DURATIONS: Record<
   Exclude<RouteTransitionMode, "idle">,
   number
 > = {
-  "to-event": 660,
-  "to-home": 620,
-  "between-events": 580,
-  "to-section": 520,
+  "to-events": 520,
+  "to-experiences": 520,
+  "to-universe": 540,
+  "to-contact": 480,
+  "to-event": 640,
+  "to-home": 520,
+  "between-events": 560,
+  "to-section": 480,
 };
 
 export const OUTGOING_STAGE_TARGETS = {
+  "to-events": {
+    animate: { opacity: 0.16, scale: 0.94 },
+    transition: { duration: 0.21, ease: COSMIC_EASE },
+  },
+  "to-experiences": {
+    animate: { opacity: 0.16, scale: 0.93 },
+    transition: { duration: 0.21, ease: COSMIC_EASE },
+  },
+  "to-universe": {
+    animate: { opacity: 0.14, scale: 0.91 },
+    transition: { duration: 0.22, ease: COSMIC_EASE },
+  },
+  "to-contact": {
+    animate: { opacity: 0.18, scale: 0.95 },
+    transition: { duration: 0.2, ease: COSMIC_EASE },
+  },
   "to-event": {
     animate: { opacity: 0.14, scale: 0.88 },
-    transition: { duration: 0.31, ease: COSMIC_EASE },
+    transition: { duration: 0.28, ease: COSMIC_EASE },
   },
   "to-home": {
-    animate: { opacity: 0.08, scale: 0.72 },
-    transition: { duration: 0.3, ease: COSMIC_EASE },
+    animate: { opacity: 0.14, scale: 0.89 },
+    transition: { duration: 0.21, ease: COSMIC_EASE },
   },
   "between-events": {
     animate: { opacity: 0.12, scale: 0.91 },
-    transition: { duration: 0.27, ease: COSMIC_EASE },
+    transition: { duration: 0.25, ease: COSMIC_EASE },
   },
   "to-section": {
     animate: { opacity: 1, scale: 1 },
@@ -340,7 +372,27 @@ export const PAGE_TRANSITION_PRESETS = {
   idle: {
     initial: false as const,
     animate: { opacity: 1, scale: 1, x: 0, y: 0 },
-    transition: { duration: 0.25, ease: COSMIC_EASE },
+    transition: { duration: 0.24, ease: COSMIC_EASE },
+  },
+  "to-events": {
+    initial: { opacity: 0, scale: 1.03, y: 12 },
+    animate: { opacity: 1, scale: 1, y: 0 },
+    transition: { duration: 0.44, ease: COSMIC_EASE },
+  },
+  "to-experiences": {
+    initial: { opacity: 0, scale: 0.96, y: 14 },
+    animate: { opacity: 1, scale: 1, y: 0 },
+    transition: { duration: 0.44, ease: COSMIC_EASE },
+  },
+  "to-universe": {
+    initial: { opacity: 0, scale: 0.94, y: 10 },
+    animate: { opacity: 1, scale: 1, y: 0 },
+    transition: { duration: 0.46, ease: COSMIC_EASE },
+  },
+  "to-contact": {
+    initial: { opacity: 0, scale: 0.98, y: 12 },
+    animate: { opacity: 1, scale: 1, y: 0 },
+    transition: { duration: 0.42, ease: COSMIC_EASE },
   },
   "to-event": {
     initial: { opacity: 0, scale: 1.075, y: 18 },
@@ -348,9 +400,9 @@ export const PAGE_TRANSITION_PRESETS = {
     transition: { duration: 0.52, ease: COSMIC_EASE },
   },
   "to-home": {
-    initial: { opacity: 0, scale: 0.915, y: -14 },
+    initial: { opacity: 0, scale: 0.94, y: -10 },
     animate: { opacity: 1, scale: 1, y: 0 },
-    transition: { duration: 0.5, ease: COSMIC_EASE },
+    transition: { duration: 0.44, ease: COSMIC_EASE },
   },
   "between-events": {
     initial: { opacity: 0, scale: 0.93 },
