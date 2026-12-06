@@ -1,0 +1,433 @@
+@import "tailwindcss";
+
+:root {
+  /* NEBULA GENESIS — Core Surfaces */
+  --bg-void: #05070e;
+  --bg-navy: #0a0f1f;
+  --bg-elevated: rgba(11, 16, 34, 0.78);
+  --bg-elevated-solid: #0b1022;
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-nebula: rgba(168, 85, 247, 0.45);
+
+  /* Typography Hierarchy */
+  --text-primary: #f4f6fb;
+  --text-secondary: #a1b0c8;
+  --text-muted: #7e8fa6;
+
+  /* Cosmic Spectrum & Selective Highlights */
+  --accent-purple: #7c3aed;
+  --accent-violet: #a855f7;
+  --accent-blue: #38bdf8;
+  --accent-magenta: #e879f9;
+  --accent-orange: #f97316;
+}
+
+@theme inline {
+  --color-void: var(--bg-void);
+  --color-navy: var(--bg-navy);
+  --color-elevated: var(--bg-elevated-solid);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-cosmic-purple: var(--accent-purple);
+  --color-cosmic-violet: var(--accent-violet);
+  --color-electric-blue: var(--accent-blue);
+  --color-nebula-magenta: var(--accent-magenta);
+  --color-solar-orange: var(--accent-orange);
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Pre-hydration near-black intro guard for first-visit seamless entry */
+html[data-intro="active"] body {
+  overflow: hidden;
+}
+
+html[data-intro="active"] #intro-curtain {
+  display: block;
+}
+
+#intro-curtain {
+  display: none;
+}
+
+/* Offset anchored sections cleanly below sticky 64px navbar */
+.section-anchor {
+  scroll-margin-top: 4.5rem;
+}
+
+/* Deep-space atmospheric backdrop */
+.nebula-placeholder-backdrop {
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(
+      ellipse 70% 45% at 18% 12%,
+      rgba(124, 58, 237, 0.18),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 55% 40% at 84% 18%,
+      rgba(56, 189, 248, 0.12),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 50% 45% at 55% 88%,
+      rgba(232, 121, 249, 0.08),
+      transparent 70%
+    ),
+    linear-gradient(180deg, #05070e 0%, #070b18 55%, #05070e 100%);
+}
+
+/* Subtle architectural coordinate grid */
+.nebula-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Translucent observatory panel */
+.nebula-surface {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+}
+
+/* Restrained spectral gradient for display headings */
+.text-gradient-nebula {
+  background: linear-gradient(
+    100deg,
+    #ffffff 0%,
+    #dbeafe 20%,
+    #38bdf8 46%,
+    #a855f7 76%,
+    #e879f9 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Accessible keyboard focus ring */
+.focus-ring-nebula:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* Visible SVG keyboard focus ring for constellation star nodes */
+.constellation-focus-ring {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.constellation-node:focus-visible .constellation-focus-ring {
+  opacity: 1;
+}
+
+/* Lightweight CSS star twinkle for Constellation ambient stars */
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 4.2s ease-in-out infinite;
+}
+
+@keyframes orbital-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbital-spin {
+  animation: orbital-spin-slow 46s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-orbital-spin-reverse {
+  animation: orbital-spin-slow 58s linear infinite reverse;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes corona-wave-expand {
+  0% {
+    transform: scale(0.42);
+    opacity: 0.78;
+  }
+  70% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: scale(1.92);
+    opacity: 0;
+  }
+}
+
+.animate-corona-wave-a {
+  animation: corona-wave-expand 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-corona-wave-b {
+  animation: corona-wave-expand 6.7s cubic-bezier(0.22, 1, 0.36, 1) 2.1s infinite;
+}
+
+@keyframes title-sheen-sweep {
+  0%,
+  72%,
+  100% {
+    background-position: 120% 0;
+  }
+  28%,
+  44% {
+    background-position: -40% 0;
+  }
+}
+
+.akriti-title-sheen {
+  background-image: linear-gradient(
+    112deg,
+    #f4f6fb 0%,
+    #f4f6fb 38%,
+    #e0f2fe 46%,
+    #ffffff 50%,
+    #dbeafe 54%,
+    #f4f6fb 62%,
+    #f4f6fb 100%
+  );
+  background-size: 240% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: title-sheen-sweep 7.5s ease-in-out infinite;
+}
+
+@keyframes spectrum-flow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.akriti-spectrum-flow {
+  background: linear-gradient(
+    105deg,
+    #ffffff 0%,
+    #38bdf8 26%,
+    #a855f7 52%,
+    #e879f9 76%,
+    #f97316 100%
+  );
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: spectrum-flow 9s ease-in-out infinite;
+}
+
+@keyframes cta-energy-ripple {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.akriti-btn-ripple {
+  animation: cta-energy-ripple 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes filament-flow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-filament-flow {
+  animation: filament-flow 2.8s linear infinite;
+}
+
+/* GPU-composited ambient nebula drift */
+@keyframes nebula-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, 2.5%, 0) scale(1.04);
+  }
+}
+
+@keyframes nebula-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-3%, -2%, 0) scale(1.05);
+  }
+}
+
+@keyframes nebula-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(2.5%, -3%, 0) scale(1.06);
+    opacity: 0.52;
+  }
+}
+
+@keyframes ambient-luminosity {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+.animate-nebula-drift-a {
+  animation: nebula-drift-a 24s ease-in-out infinite;
+}
+
+.animate-nebula-drift-b {
+  animation: nebula-drift-b 28s ease-in-out infinite;
+}
+
+.animate-nebula-drift-c {
+  animation: nebula-drift-c 36s ease-in-out infinite;
+}
+
+.animate-ambient-luminosity {
+  animation: ambient-luminosity 18s ease-in-out infinite;
+}
+
+/* Restrained cosmic card hover glow & stardust glint (transform/opacity only) */
+.nebula-card-tilt {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background-color 200ms ease;
+  transform-style: preserve-3d;
+}
+
+/* Pre-navigation illumination pulse on cards, stars, and destination links */
+@keyframes nav-source-illuminate {
+  0% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55);
+    transform: scale(1);
+  }
+  45% {
+    box-shadow: 0 0 34px 4px rgba(56, 189, 248, 0.48), 0 0 56px 2px rgba(168, 85, 247, 0.34);
+    transform: scale(1.015);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+    transform: scale(1);
+  }
+}
+
+.akriti-nav-illuminated {
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  animation: nav-source-illuminate 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Visible section-arrival effect for hash navigation & destination reveals */
+@keyframes cosmic-section-arrive {
+  0% {
+    box-shadow: inset 0 3px 54px -10px rgba(56, 189, 248, 0.42), inset 0 1px 0 0 rgba(56, 189, 248, 0.55);
+  }
+  55% {
+    box-shadow: inset 0 2px 36px -12px rgba(168, 85, 247, 0.28), inset 0 1px 0 0 rgba(168, 85, 247, 0.38);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(56, 189, 248, 0);
+  }
+}
+
+@keyframes cosmic-heading-arrive {
+  0% {
+    letter-spacing: 0.02em;
+    filter: brightness(1.22);
+  }
+  100% {
+    letter-spacing: -0.02em;
+    filter: brightness(1);
+  }
+}
+
+section[data-cosmic-arrived="true"] {
+  animation: cosmic-section-arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+section[data-cosmic-arrived="true"] h2 {
+  animation: cosmic-heading-arrive 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nebula-drift-a,
+  .animate-nebula-drift-b,
+  .animate-nebula-drift-c,
+  .animate-ambient-luminosity,
+  .animate-star-twinkle,
+  .animate-orbital-spin,
+  .animate-orbital-spin-reverse,
+  .animate-corona-wave-a,
+  .animate-corona-wave-b,
+  .animate-filament-flow,
+  .akriti-title-sheen,
+  .akriti-spectrum-flow,
+  .akriti-btn-ripple,
+  .akriti-nav-illuminated,
+  section[data-cosmic-arrived="true"],
+  section[data-cosmic-arrived="true"] h2 {
+    animation: none;
+  }
+
+  .akriti-title-sheen {
+    background-image: none;
+    color: var(--text-primary);
+  }
+
+  .nebula-card-tilt {
+    transform: none !important;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+}
