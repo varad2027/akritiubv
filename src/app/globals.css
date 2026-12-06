@@ -431,3 +431,71 @@ section[data-cosmic-arrived="true"] h2 {
     transition: border-color 160ms ease, background-color 160ms ease;
   }
 }
+
+/* Precision Laser Cursor (fine pointer desktop only; preserves native text input & selection cursors) */
+.akriti-laser-ring {
+  transition: opacity 150ms ease, border-color 160ms ease, box-shadow 180ms ease;
+}
+
+.akriti-laser-ring[data-state="button"] {
+  border-color: rgba(168, 85, 247, 0.9);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.42), inset 0 0 8px rgba(56, 189, 248, 0.25);
+}
+
+.akriti-laser-ring[data-state="link"] {
+  border-color: rgba(232, 121, 249, 0.82);
+  box-shadow: 0 0 12px rgba(232, 121, 249, 0.35);
+}
+
+.akriti-laser-ring[data-state="interactive"] {
+  border-color: rgba(56, 189, 248, 0.88);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+.akriti-laser-tick {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.akriti-laser-ring[data-state="button"] .akriti-laser-tick,
+.akriti-laser-ring[data-state="interactive"] .akriti-laser-tick {
+  opacity: 1;
+}
+
+.akriti-laser-tick-tl {
+  left: -2px;
+  top: -2px;
+  border-left: 1.5px solid #38bdf8;
+  border-top: 1.5px solid #38bdf8;
+}
+
+.akriti-laser-tick-br {
+  right: -2px;
+  bottom: -2px;
+  border-right: 1.5px solid #a855f7;
+  border-bottom: 1.5px solid #a855f7;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-laser-cursor="active"] body,
+  html[data-laser-cursor="active"] a,
+  html[data-laser-cursor="active"] button,
+  html[data-laser-cursor="active"] [role="button"] {
+    cursor: none !important;
+  }
+
+  html[data-laser-cursor="active"] input,
+  html[data-laser-cursor="active"] textarea,
+  html[data-laser-cursor="active"] [contenteditable="true"],
+  html[data-laser-cursor="active"] [contenteditable=""],
+  html[data-laser-cursor="active"] .allow-native-cursor {
+    cursor: text !important;
+  }
+
+  html[data-laser-cursor="active"] select {
+    cursor: pointer !important;
+  }
+}

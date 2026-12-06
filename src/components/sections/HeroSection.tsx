@@ -340,7 +340,7 @@ export function HeroSection() {
       </motion.div>
 
       {/* Bottom Scroll Conduit Indicator & Optional Intro Replay */}
-      <div className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 pb-16 sm:gap-4 sm:px-6 sm:pb-6 lg:px-8">
+      <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 pb-6 pr-16 sm:flex-nowrap sm:gap-4 sm:px-6 sm:pr-6 lg:px-8">
         <a
           href="#home-highlights"
           onClick={(e) => scrollToTarget(e, "home-highlights")}

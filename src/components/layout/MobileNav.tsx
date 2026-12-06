@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Compass, Lock, Orbit, Sparkles, X } from "lucide-react";
+import { ArrowRight, Compass, Lock, Orbit, Search, Sparkles, X } from "lucide-react";
 import { DISCOVERY_CATALOG, useUniverse } from "@/components/cosmic/UniverseContext";
 import { COSMIC_EASE } from "@/lib/motion";
-import { COSMIC_DESTINATIONS, SITE_INFO } from "@/lib/navigation";
+import {
+  COSMIC_DESTINATIONS,
+  OPEN_COMMAND_PALETTE_EVENT,
+  SITE_INFO,
+} from "@/lib/navigation";
 import { lockDocumentScroll } from "@/lib/scrollLock";
 import { cn } from "@/lib/utils";
 
@@ -168,28 +172,48 @@ export function MobileNav({
               </button>
             </div>
 
-            {/* Dedicated Explore Universe Hub Entry */}
-            <button
-              type="button"
-              onClick={() => {
-                unlockScrollRef.current?.();
-                onOpenExploreHub();
-              }}
-              className="focus-ring-nebula relative z-10 mt-4 flex min-h-12 w-full items-center justify-between rounded-xl border border-[var(--border-nebula)]/65 bg-gradient-to-r from-[var(--accent-purple)]/24 via-[var(--accent-violet)]/16 to-[var(--accent-blue)]/20 px-4 py-3 text-left transition-all hover:brightness-110 active:scale-[0.99]"
-            >
-              <span className="flex items-center gap-2.5">
-                <Orbit className="h-4 w-4 text-[var(--accent-blue)]" aria-hidden="true" />
-                <span>
-                  <span className="block font-display text-sm font-bold text-white">
-                    Explore Universe
-                  </span>
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent-blue)]">
-                    Interactive Star Map
+            {/* Dedicated Explore Universe Hub & Command Search */}
+            <div className="relative z-10 mt-4 space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  unlockScrollRef.current?.();
+                  onOpenExploreHub();
+                }}
+                className="focus-ring-nebula flex min-h-12 w-full items-center justify-between rounded-xl border border-[var(--border-nebula)]/65 bg-gradient-to-r from-[var(--accent-purple)]/24 via-[var(--accent-violet)]/16 to-[var(--accent-blue)]/20 px-4 py-3 text-left transition-all hover:brightness-110 active:scale-[0.99]"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Orbit className="h-4 w-4 text-[var(--accent-blue)]" aria-hidden="true" />
+                  <span>
+                    <span className="block font-display text-sm font-bold text-white">
+                      Explore Universe
+                    </span>
+                    <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent-blue)]">
+                      Interactive Star Map
+                    </span>
                   </span>
                 </span>
-              </span>
-              <ArrowRight className="h-4 w-4 text-white" aria-hidden="true" />
-            </button>
+                <ArrowRight className="h-4 w-4 text-white" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  unlockScrollRef.current?.();
+                  onClose();
+                  window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT));
+                }}
+                className="focus-ring-nebula flex min-h-11 w-full items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/80 px-3.5 py-2 text-left text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-blue)]/55 hover:text-white"
+              >
+                <span className="flex items-center gap-2">
+                  <Search className="h-3.5 w-3.5 text-[var(--accent-blue)]" aria-hidden="true" />
+                  <span>Search Destinations & Events</span>
+                </span>
+                <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                  Quick Nav
+                </span>
+              </button>
+            </div>
 
             {/* Sector Telemetry Toggle */}
             <button

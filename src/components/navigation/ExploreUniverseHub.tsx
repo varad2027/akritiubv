@@ -80,8 +80,13 @@ export function ExploreUniverseHub({
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
   const { navigateWithWarp } = usePageTransition();
-  const { exploredEventIds, totalEventsCount, discoveredSecrets, emitCosmicPulse } =
-    useUniverse();
+  const {
+    exploredEventIds,
+    totalEventsCount,
+    discoveredSecrets,
+    emitCosmicPulse,
+    recordSecretDiscovery,
+  } = useUniverse();
 
   const currentDestId = useMemo(
     () => resolveCurrentDestinationId(pathname),
@@ -90,6 +95,7 @@ export function ExploreUniverseHub({
 
   const [hoveredId, setHoveredId] = useState<DestinationId | null>(null);
   const [propagatingId, setPropagatingId] = useState<DestinationId | null>(null);
+  const [overdriveActive, setOverdriveActive] = useState(false);
   const isClient = useSyncExternalStore(
     EMPTY_SUBSCRIBE,
     () => true,
@@ -97,9 +103,13 @@ export function ExploreUniverseHub({
   );
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const mapFieldRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const prevFocusedRef = useRef<HTMLElement | null>(null);
   const navTimeoutRef = useRef<number | null>(null);
+  const hubRafRef = useRef<number | null>(null);
+  const pointerTargetRef = useRef({ x: 0, y: 0 });
+  const pointerCurrRef = useRef({ x: 0, y: 0 });
 
   const activeInspectId = hoveredId ?? currentDestId;
   const inspectedDest =
@@ -159,12 +169,68 @@ export function ExploreUniverseHub({
         window.clearTimeout(navTimeoutRef.current);
         navTimeoutRef.current = null;
       }
+      if (hubRafRef.current !== null) {
+        window.cancelAnimationFrame(hubRafRef.current);
+        hubRafRef.current = null;
+      }
       window.requestAnimationFrame(() => {
         const restoreTarget = returnTriggerEl ?? prevFocusedRef.current;
         restoreTarget?.focus();
       });
     };
   }, [isOpen, onClose, returnFocusRef]);
+
+  const handleMapPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (shouldReduceMotion || e.pointerType === "touch") return;
+    const field = mapFieldRef.current;
+    if (!field) return;
+    const rect = field.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    pointerTargetRef.current = { x: nx * 18, y: ny * 14 };
+
+    if (hubRafRef.current === null) {
+      const animateMap = () => {
+        const el = mapFieldRef.current;
+        if (!el) {
+          hubRafRef.current = null;
+          return;
+        }
+        const curr = pointerCurrRef.current;
+        const tgt = pointerTargetRef.current;
+        curr.x += (tgt.x - curr.x) * 0.14;
+        curr.y += (tgt.y - curr.y) * 0.14;
+        el.style.setProperty("--hub-x", `${curr.x.toFixed(2)}px`);
+        el.style.setProperty("--hub-y", `${curr.y.toFixed(2)}px`);
+
+        if (Math.abs(tgt.x - curr.x) > 0.08 || Math.abs(tgt.y - curr.y) > 0.08) {
+          hubRafRef.current = window.requestAnimationFrame(animateMap);
+        } else {
+          hubRafRef.current = null;
+        }
+      };
+      hubRafRef.current = window.requestAnimationFrame(animateMap);
+    }
+  };
+
+  const handleTriggerCoreOverdrive = (
+    e: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setOverdriveActive(true);
+    emitCosmicPulse({
+      originX: (rect.left + rect.width * 0.5) / Math.max(1, window.innerWidth),
+      originY: (rect.top + rect.height * 0.5) / Math.max(1, window.innerHeight),
+      accentColor: "#F97316",
+      kind: "supernova-pulse",
+    });
+    recordSecretDiscovery(
+      "hub-core-overdrive",
+      "Harmonic Core Overdrive",
+      "All five cosmic navigation filaments synchronized inside Explore Universe.",
+      "#F97316",
+    );
+  };
 
   const handleSelectDestination = (
     dest: CosmicDestination,
@@ -279,17 +345,39 @@ export function ExploreUniverseHub({
             {/* DESKTOP & TABLET INTERACTIVE COSMIC ORBITAL MAP */}
             <div className="hidden items-center gap-6 md:grid md:grid-cols-1 lg:grid-cols-12 lg:gap-8">
               {/* Interactive Star Map Field */}
-              <div className="relative h-[430px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#050814]/85 lg:col-span-8 lg:h-[520px]">
+              <div
+                ref={mapFieldRef}
+                onPointerMove={handleMapPointerMove}
+                className="relative h-[430px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#050814]/85 lg:col-span-8 lg:h-[520px]"
+              >
                 <div
                   aria-hidden="true"
-                  className="nebula-grid-overlay pointer-events-none absolute inset-0 opacity-50"
+                  className="nebula-grid-overlay pointer-events-none absolute -inset-6 opacity-50 transition-transform duration-300 will-change-transform"
+                  style={{
+                    transform:
+                      "translate3d(calc(var(--hub-x, 0px) * -0.45), calc(var(--hub-y, 0px) * -0.45), 0)",
+                  }}
+                />
+
+                {/* Rotating Subtle Orbital Astrolabe Aura */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-[330px] w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[var(--accent-blue)]/20 animate-orbital-spin motion-reduce:hidden"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--accent-violet)]/25 animate-orbital-spin-reverse motion-reduce:hidden"
                 />
 
                 {/* Orbital Pathways & Connected Destination Filaments SVG */}
                 <svg
                   viewBox="0 0 700 500"
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-full w-full"
+                  className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
+                  style={{
+                    transform:
+                      "translate3d(calc(var(--hub-x, 0px) * 0.28), calc(var(--hub-y, 0px) * 0.28), 0)",
+                  }}
                   preserveAspectRatio="none"
                 >
                   <defs>
@@ -301,14 +389,20 @@ export function ExploreUniverseHub({
                     </radialGradient>
                   </defs>
 
-                  <circle cx="350" cy="250" r="115" fill="url(#hub-core-aura)" />
+                  <circle
+                    cx="350"
+                    cy="250"
+                    r={overdriveActive ? 155 : 115}
+                    fill="url(#hub-core-aura)"
+                    opacity={overdriveActive ? 0.95 : 0.72}
+                  />
                   <ellipse
                     cx="350"
                     cy="250"
                     rx="250"
                     ry="172"
                     fill="none"
-                    stroke="rgba(148,163,184,0.14)"
+                    stroke={overdriveActive ? "rgba(232,121,249,0.42)" : "rgba(148,163,184,0.16)"}
                     strokeWidth="1"
                     strokeDasharray="4 6"
                   />
@@ -317,15 +411,15 @@ export function ExploreUniverseHub({
                     cy="250"
                     r="116"
                     fill="none"
-                    stroke="rgba(168,85,247,0.22)"
-                    strokeWidth="1"
+                    stroke={overdriveActive ? "rgba(249,115,22,0.55)" : "rgba(168,85,247,0.25)"}
+                    strokeWidth={overdriveActive ? "1.6" : "1"}
                   />
 
                   {/* Outer progression arc loop */}
                   <path
                     d="M161 120 Q350 76 539 120 Q602 250 539 380 Q350 424 161 380 Q98 250 161 120"
                     fill="none"
-                    stroke="rgba(148,163,184,0.14)"
+                    stroke={overdriveActive ? "rgba(56,189,248,0.34)" : "rgba(148,163,184,0.14)"}
                     strokeWidth="1"
                   />
 
@@ -333,7 +427,9 @@ export function ExploreUniverseHub({
                   {outerDests.map((dest) => {
                     const pos = OUTER_NODES[dest.id];
                     const highlighted =
-                      activeInspectId === dest.id || propagatingId === dest.id;
+                      overdriveActive ||
+                      activeInspectId === dest.id ||
+                      propagatingId === dest.id;
                     return (
                       <g key={dest.id}>
                         <line
@@ -359,6 +455,18 @@ export function ExploreUniverseHub({
                     );
                   })}
                 </svg>
+
+                {/* Secret Harmonic Core Resonance Trigger inside Hub */}
+                <button
+                  type="button"
+                  onClick={handleTriggerCoreOverdrive}
+                  aria-pressed={overdriveActive}
+                  aria-label="Pulse Core Resonance — Harmonic Overdrive"
+                  className="focus-ring-nebula absolute bottom-3 left-3 z-10 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-[#070B18]/88 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent-orange)] backdrop-blur-md transition-colors hover:border-[var(--accent-orange)]/75 hover:text-white"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{overdriveActive ? "Core Overdrive Active" : "Pulse Core Resonance"}</span>
+                </button>
 
                 {/* Central Origin Star Node — HOME */}
                 <button
@@ -521,9 +629,17 @@ export function ExploreUniverseHub({
 
             {/* MOBILE TOUCH-OPTIMISED COSMIC ORIGIN SPINE (< 768px) */}
             <div className="space-y-4 md:hidden">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[#070B18]/85 px-4 py-3 font-mono text-[11px] text-[var(--text-secondary)]">
-                Select any destination cluster below to travel directly through the
-                AKRITI cosmos.
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[#070B18]/85 px-4 py-3 font-mono text-[11px] text-[var(--text-secondary)]">
+                <span>Tap any destination cluster below to warp cleanly.</span>
+                <button
+                  type="button"
+                  onClick={handleTriggerCoreOverdrive}
+                  aria-pressed={overdriveActive}
+                  className="focus-ring-nebula inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--accent-orange)]/45 bg-[var(--accent-orange)]/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent-orange)]"
+                >
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  <span>{overdriveActive ? "Overdrive Active" : "Pulse Core"}</span>
+                </button>
               </div>
 
               <div className="relative pl-5">

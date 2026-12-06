@@ -4,15 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Lock, Menu, Orbit, Sparkles } from "lucide-react";
+import { Lock, Menu, Orbit, Search, Sparkles } from "lucide-react";
 import { DISCOVERY_CATALOG, useUniverse } from "@/components/cosmic/UniverseContext";
 import { MobileNav } from "@/components/layout/MobileNav";
+import { CosmicCommandModal } from "@/components/navigation/CosmicCommandModal";
 import {
   ExploreUniverseHub,
   OPEN_UNIVERSE_HUB_EVENT,
 } from "@/components/navigation/ExploreUniverseHub";
 import { NAVBAR_INDICATOR_SPRING } from "@/lib/motion";
-import { PRIMARY_NAV_ITEMS, SITE_INFO } from "@/lib/navigation";
+import {
+  OPEN_COMMAND_PALETTE_EVENT,
+  PRIMARY_NAV_ITEMS,
+  SITE_INFO,
+} from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 function isDestinationActive(pathname: string, href: string): boolean {
@@ -40,6 +45,7 @@ export function Navbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const [registerNoticeVisible, setRegisterNoticeVisible] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -48,6 +54,7 @@ export function Navbar() {
   const registerMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
   const hubTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const commandTriggerRef = useRef<HTMLButtonElement | null>(null);
   const scrollBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -86,13 +93,39 @@ export function Navbar() {
   useEffect(() => {
     const handleOpenHub = () => {
       setMobileOpen(false);
+      setCommandOpen(false);
       setDiscoveryOpen(false);
       setRegisterNoticeVisible(false);
       setHubOpen(true);
     };
 
+    const handleOpenCommand = () => {
+      setMobileOpen(false);
+      setHubOpen(false);
+      setDiscoveryOpen(false);
+      setRegisterNoticeVisible(false);
+      setCommandOpen(true);
+    };
+
+    const handleGlobalShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setMobileOpen(false);
+        setHubOpen(false);
+        setDiscoveryOpen(false);
+        setRegisterNoticeVisible(false);
+        setCommandOpen((prev) => !prev);
+      }
+    };
+
     window.addEventListener(OPEN_UNIVERSE_HUB_EVENT, handleOpenHub);
-    return () => window.removeEventListener(OPEN_UNIVERSE_HUB_EVENT, handleOpenHub);
+    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenCommand);
+    window.addEventListener("keydown", handleGlobalShortcut);
+    return () => {
+      window.removeEventListener(OPEN_UNIVERSE_HUB_EVENT, handleOpenHub);
+      window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenCommand);
+      window.removeEventListener("keydown", handleGlobalShortcut);
+    };
   }, []);
 
   useEffect(() => {
@@ -232,14 +265,35 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Explore Universe Hub, Discovery Ledger, Register CTA & Mobile Menu Trigger */}
+          {/* Quick Command Search, Explore Universe Hub, Discovery Ledger, Register CTA & Mobile Menu Trigger */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              ref={commandTriggerRef}
+              type="button"
+              onClick={() => {
+                setDiscoveryOpen(false);
+                setRegisterNoticeVisible(false);
+                setHubOpen(false);
+                setCommandOpen(true);
+              }}
+              aria-expanded={commandOpen}
+              aria-controls="cosmic-command-palette"
+              aria-label="Quick navigation command search (Ctrl+K)"
+              className="focus-ring-nebula hidden min-h-11 min-w-11 items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[#070B18]/75 px-2.5 py-2 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-blue)]/60 hover:text-white md:inline-flex"
+            >
+              <Search className="h-3.5 w-3.5 text-[var(--accent-blue)]" aria-hidden="true" />
+              <kbd className="hidden rounded border border-white/15 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] xl:inline-block">
+                Ctrl+K
+              </kbd>
+            </button>
+
             <button
               ref={hubTriggerRef}
               type="button"
               onClick={() => {
                 setDiscoveryOpen(false);
                 setRegisterNoticeVisible(false);
+                setCommandOpen(false);
                 setHubOpen(true);
               }}
               aria-expanded={hubOpen}
@@ -421,6 +475,12 @@ export function Navbar() {
         isOpen={hubOpen}
         onClose={() => setHubOpen(false)}
         returnFocusRef={hubTriggerRef}
+      />
+
+      <CosmicCommandModal
+        isOpen={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        returnFocusRef={commandTriggerRef}
       />
     </>
   );

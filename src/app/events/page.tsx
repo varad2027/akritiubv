@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DestinationHeader } from "@/components/layout/DestinationHeader";
+import { DestinationPager } from "@/components/layout/DestinationPager";
 import { HybridDiscoveryCoordinator } from "@/components/sections/HybridDiscoveryCoordinator";
 import { SITE_INFO } from "@/lib/navigation";
 
@@ -28,6 +29,7 @@ export default function EventsPage() {
         ]}
       />
       <HybridDiscoveryCoordinator />
+      <DestinationPager currentId="events" />
     </>
   );
 }

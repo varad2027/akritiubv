@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CosmicSectionConduit } from "@/components/cosmic/CosmicSectionConduit";
 import { DestinationHeader } from "@/components/layout/DestinationHeader";
+import { DestinationPager } from "@/components/layout/DestinationPager";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { ClosingHorizonSection } from "@/components/sections/ClosingHorizonSection";
 import { SponsorsSection } from "@/components/sections/SponsorsSection";
@@ -39,6 +40,7 @@ export default function UniversePage() {
       <TeamSection />
       <CosmicSectionConduit variant="comms-to-horizon" />
       <ClosingHorizonSection />
+      <DestinationPager currentId="universe" />
     </>
   );
 }

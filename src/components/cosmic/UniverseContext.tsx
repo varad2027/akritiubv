@@ -37,6 +37,9 @@ export type CosmicSecretId =
   | "subspace-ping"
   | "rogue-pulsar-signal"
   | "gravity-resonance"
+  | "hub-core-overdrive"
+  | "hidden-trajectory-cipher"
+  | "laser-constellation-echo"
   | "celestial-alignment"
   | "genesis-reveal";
 
@@ -115,6 +118,33 @@ export const DISCOVERY_CATALOG: readonly DiscoveryCatalogEntry[] = [
     clue: "Ignite the Hero newborn stellar core orb directly in Sector 01.",
     unlockedDetail: "Primary stellar core bent surrounding starlight pathways.",
     accentColor: "#F97316",
+  },
+  {
+    id: "hub-core-overdrive",
+    tier: 2,
+    tierLabel: "Hidden",
+    title: "Harmonic Core Overdrive",
+    clue: "Pulse the central AKRITI Core Resonance halo inside the Explore Universe Hub.",
+    unlockedDetail: "All five exploration filaments synchronized across the hub star map.",
+    accentColor: "#F97316",
+  },
+  {
+    id: "hidden-trajectory-cipher",
+    tier: 2,
+    tierLabel: "Hidden",
+    title: "Nebula Trajectory Cipher",
+    clue: "Inspect a Sector Coordinate pill or enter 'genesis' inside the Command Interface (Ctrl+K).",
+    unlockedDetail: "Hidden orbital trajectory cipher verified across destination coordinates.",
+    accentColor: "#22D3EE",
+  },
+  {
+    id: "laser-constellation-echo",
+    tier: 2,
+    tierLabel: "Hidden",
+    title: "Starfield Harmonic Echo",
+    clue: "Click or tap the glowing telemetry constellation nodes along any destination crest.",
+    unlockedDetail: "Deep-space starfield echoed your harmonic input ripple.",
+    accentColor: "#E879F9",
   },
   {
     id: "celestial-alignment",

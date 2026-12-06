@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DestinationHeader } from "@/components/layout/DestinationHeader";
+import { DestinationPager } from "@/components/layout/DestinationPager";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { SITE_INFO } from "@/lib/navigation";
 
@@ -24,6 +25,7 @@ export default function ContactPage() {
         subSectors={[{ id: "contact", label: "Comms Terminal" }]}
       />
       <ContactSection />
+      <DestinationPager currentId="contact" />
     </>
   );
 }

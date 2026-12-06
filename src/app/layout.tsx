@@ -3,6 +3,7 @@ import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/goog
 import Script from "next/script";
 import { CinematicIntro } from "@/components/cosmic/CinematicIntro";
 import { CosmicBackdrop } from "@/components/cosmic/CosmicBackdrop";
+import { CosmicLaserCursor } from "@/components/cosmic/CosmicLaserCursor";
 import { CosmicParticles } from "@/components/cosmic/CosmicParticles";
 import { HiddenCelestialAnomalies } from "@/components/cosmic/HiddenCelestialAnomalies";
 import { PageTransition } from "@/components/cosmic/PageTransition";
@@ -94,6 +95,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <MotionProvider>
           <UniverseProvider>
             <PageTransitionProvider>
+              <CosmicLaserCursor />
               <CinematicIntro />
               <CosmicBackdrop />
               <CosmicParticles />

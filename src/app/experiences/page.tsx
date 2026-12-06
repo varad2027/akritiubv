@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CosmicSectionConduit } from "@/components/cosmic/CosmicSectionConduit";
 import { DestinationHeader } from "@/components/layout/DestinationHeader";
+import { DestinationPager } from "@/components/layout/DestinationPager";
 import { GallerySection } from "@/components/sections/GallerySection";
 import { WorkshopsSection } from "@/components/sections/WorkshopsSection";
 import { SITE_INFO } from "@/lib/navigation";
@@ -31,6 +32,7 @@ export default function ExperiencesPage() {
       <WorkshopsSection />
       <CosmicSectionConduit variant="orbit-to-archive" />
       <GallerySection />
+      <DestinationPager currentId="experiences" />
     </>
   );
 }

@@ -24,6 +24,101 @@ export interface CosmicDestination {
 }
 
 export const OPEN_UNIVERSE_HUB_EVENT = "akriti:open-universe-hub";
+export const OPEN_COMMAND_PALETTE_EVENT = "akriti:open-command-palette";
+
+export interface SectorCommandItem {
+  id: string;
+  label: string;
+  category: "Section";
+  description: string;
+  href: string;
+  accentColor: string;
+  keywords: string;
+}
+
+export const COMMAND_SECTION_ITEMS: readonly SectorCommandItem[] = [
+  {
+    id: "cmd-constellation",
+    label: "Constellation Explorer",
+    category: "Section",
+    description: "Interactive 8-star event map inside Events",
+    href: "/events#constellation",
+    accentColor: "#38BDF8",
+    keywords: "stars map filaments nodes constellation",
+  },
+  {
+    id: "cmd-events-grid",
+    label: "8 Confirmed Events",
+    category: "Section",
+    description: "Searchable cards and previews for all confirmed events",
+    href: "/events#events",
+    accentColor: "#A855F7",
+    keywords: "discoveries grid search bingo treasure pictionary",
+  },
+  {
+    id: "cmd-schedule",
+    label: "Mission Control",
+    category: "Section",
+    description: "Festival trajectory and schedule status",
+    href: "/events#schedule",
+    accentColor: "#38BDF8",
+    keywords: "schedule timeline trajectory dates",
+  },
+  {
+    id: "cmd-workshops",
+    label: "Workshops & Research Chamber",
+    category: "Section",
+    description: "Harmonic oscilloscope laboratory inside Experiences",
+    href: "/experiences#workshops",
+    accentColor: "#22D3EE",
+    keywords: "workshops lab research harmonic chamber",
+  },
+  {
+    id: "cmd-gallery",
+    label: "Visual Archive",
+    category: "Section",
+    description: "Deep-space concept artwork and lightbox viewer",
+    href: "/experiences#gallery",
+    accentColor: "#E879F9",
+    keywords: "gallery artwork plates archive images",
+  },
+  {
+    id: "cmd-about",
+    label: "The Genesis Chronicle",
+    category: "Section",
+    description: "Origin story of AKRITI 4.0 and ICT MARJ",
+    href: "/universe#about",
+    accentColor: "#F97316",
+    keywords: "about origin chronicle story ict marj",
+  },
+  {
+    id: "cmd-sponsors",
+    label: "Orbital Alliances",
+    category: "Section",
+    description: "Sponsor orbital tracks and partner inquiries",
+    href: "/universe#sponsors",
+    accentColor: "#38BDF8",
+    keywords: "sponsors partners alliances",
+  },
+  {
+    id: "cmd-team",
+    label: "The Architects",
+    category: "Section",
+    description: "Human Constellation organizing role clusters",
+    href: "/universe#team",
+    accentColor: "#A855F7",
+    keywords: "team organizers council committees",
+  },
+  {
+    id: "cmd-horizon",
+    label: "Closing Horizon",
+    category: "Section",
+    description: "Final beacon convergence arc in Universe",
+    href: "/universe#horizon",
+    accentColor: "#F97316",
+    keywords: "horizon finale convergence beacon",
+  },
+] as const;
 
 export const SITE_INFO = {
   name: "AKRITI 4.0",
