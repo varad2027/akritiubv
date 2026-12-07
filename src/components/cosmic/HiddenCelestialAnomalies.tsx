@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Orbit, Sparkles, X } from "lucide-react";
 import { useUniverse } from "@/components/cosmic/UniverseContext";
@@ -15,6 +16,7 @@ import { COSMIC_EASE } from "@/lib/motion";
  * - Strictly 44x44px+ accessible touch target, keyboard-operable, and dismissible.
  */
 export function HiddenCelestialAnomalies() {
+  const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
   const {
     discoveredSecrets,
@@ -93,6 +95,10 @@ export function HiddenCelestialAnomalies() {
 
     setPanelOpen((prev) => !prev);
   };
+
+  if (pathname === "/") {
+    return null;
+  }
 
   return (
     <div

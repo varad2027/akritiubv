@@ -426,12 +426,12 @@ export const SECTION_AMBIENT_PALETTE: Record<
   string,
   { accentRgb: string; nebulaRgba: string }
 > = {
-  hero: { accentRgb: "249, 115, 22", nebulaRgba: "rgba(124, 58, 237, 0.22)" },
-  "nebula-orrery": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(124, 58, 237, 0.24)" },
-  "act-discovery": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.21)" },
-  "act-experiences": { accentRgb: "34, 211, 238", nebulaRgba: "rgba(34, 211, 238, 0.19)" },
-  "act-universe": { accentRgb: "168, 85, 247", nebulaRgba: "rgba(168, 85, 247, 0.20)" },
-  "act-continuation": { accentRgb: "249, 115, 22", nebulaRgba: "rgba(168, 85, 247, 0.22)" },
+  hero: { accentRgb: "196, 181, 253", nebulaRgba: "rgba(124, 58, 237, 0.14)" },
+  "home-events": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.10)" },
+  "home-experiences": { accentRgb: "196, 181, 253", nebulaRgba: "rgba(124, 58, 237, 0.09)" },
+  "home-about": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.08)" },
+  "home-sponsors": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.08)" },
+  "home-team": { accentRgb: "168, 85, 247", nebulaRgba: "rgba(124, 58, 237, 0.09)" },
   constellation: { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.20)" },
   events: { accentRgb: "168, 85, 247", nebulaRgba: "rgba(168, 85, 247, 0.22)" },
   schedule: { accentRgb: "56, 189, 248", nebulaRgba: "rgba(37, 99, 235, 0.20)" },

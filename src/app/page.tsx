@@ -1,20 +1,33 @@
 import type { Metadata } from "next";
-import { NebulaGenesisHome } from "@/components/home-universe/NebulaGenesisHome";
+import { EditorialAbout } from "@/components/home-editorial/EditorialAbout";
+import { EditorialEvents } from "@/components/home-editorial/EditorialEvents";
+import { EditorialExperiences } from "@/components/home-editorial/EditorialExperiences";
+import { EditorialHero } from "@/components/home-editorial/EditorialHero";
+import { EditorialSponsors } from "@/components/home-editorial/EditorialSponsors";
+import { EditorialTeam } from "@/components/home-editorial/EditorialTeam";
 import { SITE_INFO } from "@/lib/navigation";
 
 export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  description: `Enter ${SITE_INFO.name} (${SITE_INFO.theme}) at ${SITE_INFO.institution}: explore an interactive spatial universe featuring the Genesis Singularity, eight confirmed event worlds, and direct portals across the festival.`,
+  description: `${SITE_INFO.name} (${SITE_INFO.theme}) at ${SITE_INFO.institution}: eight confirmed competitions, upcoming workshops, visual archive, and festival details.`,
 };
 
 /**
- * AKRITI 4.0 — NEBULA GENESIS Spatial Universe Homepage (`/`).
- * Replaces linear section stacks with an interconnected spatial environment
- * centering on the Genesis Singularity, flanked by 8 confirmed Event Worlds,
- * 6 destination portals, and dedicated mobile touch exploration.
+ * AKRITI 4.0 — NEBULA GENESIS Editorial Homepage (`/`).
+ * Structured with restraint and clear visual hierarchy:
+ * Hero -> Events -> Experiences -> About -> Sponsors -> Team -> Footer.
  */
 export default function HomePage() {
-  return <NebulaGenesisHome />;
+  return (
+    <>
+      <EditorialHero />
+      <EditorialEvents />
+      <EditorialExperiences />
+      <EditorialAbout />
+      <EditorialSponsors />
+      <EditorialTeam />
+    </>
+  );
 }

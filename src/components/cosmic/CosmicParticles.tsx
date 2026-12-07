@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import {
   COSMIC_ENV_EVENT,
   COSMIC_ENVIRONMENT_PROFILES,
@@ -226,7 +227,14 @@ function wrapCoordinate(value: number, max: number): number {
  * under `prefers-reduced-motion: reduce`, and skips expensive pointer tracking on mobile.
  */
 export function CosmicParticles() {
+  const pathname = usePathname();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const isEditorialHome = pathname === "/";
+  const isEditorialHomeRef = useRef(isEditorialHome);
+
+  useEffect(() => {
+    isEditorialHomeRef.current = isEditorialHome;
+  }, [isEditorialHome]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -594,8 +602,8 @@ export function CosmicParticles() {
       }
 
       // Layer 3 Surprise Cosmic Events: Occasional Shooting Stars, Meteor Showers,
-      // Stellar Flares, Cosmic Pulses & Interactive Starbursts (disabled in static mode)
-      if (!staticMode) {
+      // Stellar Flares, Cosmic Pulses & Interactive Starbursts (disabled on editorial Home or static mode)
+      if (!staticMode && !isEditorialHomeRef.current) {
         const frameStep = dt / 16.67;
 
         if (now >= nextMeteorShowerAt && meteorShowerRemaining === 0 && width >= 640) {
@@ -1090,7 +1098,9 @@ export function CosmicParticles() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+      className={`pointer-events-none fixed inset-0 z-0 h-full w-full transition-opacity duration-500 ${
+        isEditorialHome ? "opacity-40" : "opacity-100"
+      }`}
     />
   );
 }

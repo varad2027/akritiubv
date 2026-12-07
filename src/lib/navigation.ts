@@ -221,7 +221,12 @@ export const LEGACY_HASH_TO_ROUTE: Record<string, string> = {
 };
 
 export const ALL_SECTION_ITEMS: readonly NavItem[] = [
-  { id: "nebula-orrery", label: "Nebula Genesis Orrery", href: "/#nebula-orrery" },
+  { id: "hero", label: "Hero", href: "/#hero" },
+  { id: "home-events", label: "Events Overview", href: "/#home-events" },
+  { id: "home-experiences", label: "Experiences Overview", href: "/#home-experiences" },
+  { id: "home-about", label: "About AKRITI", href: "/#home-about" },
+  { id: "home-sponsors", label: "Sponsors Overview", href: "/#home-sponsors" },
+  { id: "home-team", label: "Team Overview", href: "/#home-team" },
   { id: "constellation", label: "Constellation", href: "/events#constellation" },
   { id: "events", label: "Events", href: "/events#events" },
   { id: "schedule", label: "Schedule", href: "/events#schedule" },

@@ -220,7 +220,9 @@ export function CosmicLaserCursor() {
         }
       }
 
-      if (visible && trail.length > 1) {
+      const isEditorialHome = window.location.pathname === "/";
+
+      if (!isEditorialHome && visible && trail.length > 1) {
         for (let i = 1; i < trail.length; i++) {
           const prev = trail[i - 1];
           const curr = trail[i];
@@ -243,7 +245,7 @@ export function CosmicLaserCursor() {
       for (let i = sparks.length - 1; i >= 0; i--) {
         const sp = sparks[i];
         sp.age += dt;
-        if (sp.age >= sp.maxAge) {
+        if (isEditorialHome || sp.age >= sp.maxAge) {
           sparks.splice(i, 1);
           continue;
         }
