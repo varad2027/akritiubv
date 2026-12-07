@@ -427,6 +427,7 @@ export const SECTION_AMBIENT_PALETTE: Record<
   { accentRgb: string; nebulaRgba: string }
 > = {
   hero: { accentRgb: "249, 115, 22", nebulaRgba: "rgba(124, 58, 237, 0.22)" },
+  "nebula-orrery": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(124, 58, 237, 0.24)" },
   "act-discovery": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.21)" },
   "act-experiences": { accentRgb: "34, 211, 238", nebulaRgba: "rgba(34, 211, 238, 0.19)" },
   "act-universe": { accentRgb: "168, 85, 247", nebulaRgba: "rgba(168, 85, 247, 0.20)" },

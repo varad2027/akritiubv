@@ -43,6 +43,12 @@ export type CosmicSecretId =
   | "stellar-birth-chronometer"
   | "constellation-lens-harmonic"
   | "experiences-wavefront-sample"
+  | "singularity-collapse-flare"
+  | "binary-spectrum-resonance"
+  | "void-eclipse-alignment"
+  | "void-comet-intercept"
+  | "harmonic-triad-lock"
+  | "wormhole-shortcut-conduit"
   | "celestial-alignment"
   | "genesis-reveal";
 
@@ -193,6 +199,60 @@ export const DISCOVERY_CATALOG: readonly DiscoveryCatalogEntry[] = [
     clue: "Explore all eight confirmed AKRITI 4.0 event portals.",
     unlockedDetail: "Every confirmed discovery star in NEBULA GENESIS mapped.",
     accentColor: "#A855F7",
+  },
+  {
+    id: "singularity-collapse-flare",
+    tier: 2,
+    tierLabel: "Spatial Core",
+    title: "Singularity Collapse Flare",
+    clue: "Overcharge the Central Genesis Singularity across three Ignition stages.",
+    unlockedDetail: "Gravitational corona ruptured briefly in a radial plasma flare.",
+    accentColor: "#F97316",
+  },
+  {
+    id: "binary-spectrum-resonance",
+    tier: 2,
+    tierLabel: "Quantum Weaver",
+    title: "Binary Filament Bridge",
+    clue: "Forge a Quantum Weaver energy conduit between two distinct nodes on the Orrery.",
+    unlockedDetail: "Persistent twin-frequency filament anchored across the cosmic field.",
+    accentColor: "#38BDF8",
+  },
+  {
+    id: "void-eclipse-alignment",
+    tier: 2,
+    tierLabel: "Observatory Lens",
+    title: "Void Eclipse Ley Lines",
+    clue: "Engage Eclipse Mode to reveal the hidden sacred-geometry ley matrix.",
+    unlockedDetail: "Dark-matter lattice trajectories illuminated across Sector 01.",
+    accentColor: "#A855F7",
+  },
+  {
+    id: "void-comet-intercept",
+    tier: 3,
+    tierLabel: "Deep-Field Anomaly",
+    title: "Anomaly Φ-04 Intercepted",
+    clue: "Locate and inspect the uncatalogued drifting signal near the outer orbit.",
+    unlockedDetail: "Decrypted rogue beacon carrying the ICT MARJ Genesis coordinates.",
+    accentColor: "#22D3EE",
+  },
+  {
+    id: "harmonic-triad-lock",
+    tier: 3,
+    tierLabel: "Resonance Lock",
+    title: "Orbital Triad Synchronized",
+    clue: "Engage all three Harmonic Frequency Locks in the spatial synthesizer.",
+    unlockedDetail: "Ignition, Flux, and Resonance rings locked into harmonic phase.",
+    accentColor: "#E879F9",
+  },
+  {
+    id: "wormhole-shortcut-conduit",
+    tier: 2,
+    tierLabel: "Spatial Conduit",
+    title: "Direct Conduit Overdrive",
+    clue: "Supercharge a sector or event portal directly from the Singularity field.",
+    unlockedDetail: "High-energy wormhole lane primed for direct sector traversal.",
+    accentColor: "#FB923C",
   },
   {
     id: "genesis-reveal",
