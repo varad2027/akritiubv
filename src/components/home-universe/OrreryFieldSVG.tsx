@@ -1,11 +1,14 @@
 "use client";
 
+import type { RefObject } from "react";
 import {
   ANOMALY_POS,
   SINGULARITY_POS,
   SPATIAL_EVENTS,
   SPATIAL_SECTORS,
   type InspectedSpatialTarget,
+  type SpatialEventNode,
+  type SpatialSectorNode,
 } from "@/components/home-universe/orreryData";
 
 export interface FilamentBridge {
@@ -24,6 +27,10 @@ interface OrreryFieldSVGProps {
   eclipseMode: boolean;
   wormholeKey: string | null;
   triadCount: number;
+  exploredEventIds: readonly string[];
+  ambientPulseEventId: string | null;
+  weaverAnchor: SpatialEventNode | SpatialSectorNode | null;
+  weaverRayRef: RefObject<SVGLineElement | null>;
   bridges: readonly FilamentBridge[];
 }
 
@@ -51,13 +58,17 @@ function buildCurvedPath(
 /**
  * Spatial SVG conduit layer connecting the Central Genesis Singularity
  * to all 8 Event Worlds, 6 Destination Sectors, Eclipse Ley Lines,
- * and Quantum Weaver energy bridges.
+ * autonomous ambient whispers, and Quantum Weaver targeting / energy bridges.
  */
 export function OrreryFieldSVG({
   inspected,
   eclipseMode,
   wormholeKey,
   triadCount,
+  exploredEventIds,
+  ambientPulseEventId,
+  weaverAnchor,
+  weaverRayRef,
   bridges,
 }: OrreryFieldSVGProps) {
   const sx = toX(SINGULARITY_POS.xPct);
@@ -80,6 +91,10 @@ export function OrreryFieldSVG({
           }
         : null;
 
+  const ambientEvent = ambientPulseEventId
+    ? SPATIAL_EVENTS.find((e) => e.id === ambientPulseEventId)
+    : null;
+
   return (
     <svg
       viewBox="0 0 1000 620"
@@ -95,22 +110,22 @@ export function OrreryFieldSVG({
         </linearGradient>
       </defs>
 
-      {/* Concentric Spatial Field Guide Rings around Singularity */}
-      {[145, 255, 375].map((rx, idx) => (
+      {/* Concentric Spatial Field Guide Ellipses */}
+      {[155, 275, 405].map((rx, idx) => (
         <ellipse
           key={rx}
           cx={sx}
           cy={sy}
           rx={rx}
-          ry={rx * 0.58}
+          ry={rx * 0.57}
           fill="none"
           stroke={eclipseMode ? "#A855F7" : "#38BDF8"}
           strokeOpacity={
             eclipseMode
-              ? 0.24 - idx * 0.04
+              ? 0.25 - idx * 0.04
               : triadCount === 3
                 ? 0.22 - idx * 0.03
-                : 0.11 - idx * 0.02
+                : 0.1 - idx * 0.02
           }
           strokeWidth={triadCount === 3 ? "1.3" : "0.9"}
           strokeDasharray={idx === 1 ? "5 9" : "3 10"}
@@ -118,60 +133,82 @@ export function OrreryFieldSVG({
         />
       ))}
 
-      {/* Faint constellation web linking adjacent Event Worlds */}
-      {SPATIAL_EVENTS.slice(0, -1).map((evt, idx) => {
-        const next = SPATIAL_EVENTS[idx + 1];
-        if (!next) return null;
-        return (
-          <line
-            key={`evt-web-${evt.id}`}
-            x1={toX(evt.xPct)}
-            y1={toY(evt.yPct)}
-            x2={toX(next.xPct)}
-            y2={toY(next.yPct)}
-            stroke="#38BDF8"
-            strokeOpacity={eclipseMode ? "0.28" : "0.14"}
-            strokeWidth="1"
-            strokeDasharray="3 6"
+      {/* Inner & Outer Event Crescent Arcs */}
+      <path
+        d={`M ${toX(12)} ${toY(17)} Q ${toX(5)} ${toY(46)} ${toX(12)} ${toY(76)}`}
+        fill="none"
+        stroke="#38BDF8"
+        strokeOpacity={eclipseMode ? "0.26" : "0.13"}
+        strokeWidth="1"
+        strokeDasharray="3 7"
+        vectorEffect="non-scaling-stroke"
+      />
+      <path
+        d={`M ${toX(27)} ${toY(22)} Q ${toX(34)} ${toY(49)} ${toX(26)} ${toY(77)}`}
+        fill="none"
+        stroke="#A855F7"
+        strokeOpacity={eclipseMode ? "0.26" : "0.13"}
+        strokeWidth="1"
+        strokeDasharray="3 7"
+        vectorEffect="non-scaling-stroke"
+      />
+
+      {/* Ambient Sector Orbit Curves */}
+      <path
+        d={`M ${toX(72)} ${toY(20)} Q ${toX(66)} ${toY(46)} ${toX(72)} ${toY(72)}`}
+        fill="none"
+        stroke="#F97316"
+        strokeOpacity={eclipseMode ? "0.26" : "0.12"}
+        strokeWidth="1"
+        strokeDasharray="3 7"
+        vectorEffect="non-scaling-stroke"
+      />
+      <path
+        d={`M ${toX(86)} ${toY(25)} Q ${toX(93)} ${toY(50)} ${toX(86)} ${toY(76)}`}
+        fill="none"
+        stroke="#22D3EE"
+        strokeOpacity={eclipseMode ? "0.26" : "0.12"}
+        strokeWidth="1"
+        strokeDasharray="3 7"
+        vectorEffect="non-scaling-stroke"
+      />
+
+      {/* Explored Event World Illumination Halos on Canvas */}
+      {SPATIAL_EVENTS.filter((e) => exploredEventIds.includes(e.id)).map(
+        (evt) => (
+          <circle
+            key={`explored-${evt.id}`}
+            cx={toX(evt.xPct)}
+            cy={toY(evt.yPct)}
+            r="26"
+            fill="none"
+            stroke={evt.accentColor}
+            strokeOpacity="0.45"
+            strokeWidth="1.4"
+            strokeDasharray="4 4"
             vectorEffect="non-scaling-stroke"
           />
-        );
-      })}
+        ),
+      )}
 
-      {/* Faint orbital spine linking adjacent Destination Sectors */}
-      {SPATIAL_SECTORS.slice(0, -1).map((sec, idx) => {
-        const next = SPATIAL_SECTORS[idx + 1];
-        if (!next) return null;
-        return (
-          <line
-            key={`sec-web-${sec.id}`}
-            x1={toX(sec.xPct)}
-            y1={toY(sec.yPct)}
-            x2={toX(next.xPct)}
-            y2={toY(next.yPct)}
-            stroke="#A855F7"
-            strokeOpacity={eclipseMode ? "0.32" : "0.15"}
-            strokeWidth="1"
-            strokeDasharray="3 6"
-            vectorEffect="non-scaling-stroke"
-          />
-        );
-      })}
-
-      {/* Ambient radial tether traces from Singularity */}
-      {SPATIAL_SECTORS.map((sec) => (
-        <line
-          key={`tether-${sec.id}`}
-          x1={sx}
-          y1={sy}
-          x2={toX(sec.xPct)}
-          y2={toY(sec.yPct)}
-          stroke={sec.accentColor}
-          strokeOpacity={eclipseMode ? "0.24" : "0.09"}
-          strokeWidth="0.9"
+      {/* Autonomous Living Cosmos Solar-Wind Whisper */}
+      {ambientEvent && (
+        <path
+          d={buildCurvedPath(
+            sx,
+            sy,
+            toX(ambientEvent.xPct),
+            toY(ambientEvent.yPct),
+          )}
+          fill="none"
+          stroke={ambientEvent.accentColor}
+          strokeOpacity="0.32"
+          strokeWidth="1.4"
+          strokeDasharray="8 16"
           vectorEffect="non-scaling-stroke"
+          className="animate-filament-flow motion-reduce:hidden"
         />
-      ))}
+      )}
 
       {/* Eclipse Mode Hidden Sacred-Geometry Ley Matrix */}
       {eclipseMode && (
@@ -209,15 +246,15 @@ export function OrreryFieldSVG({
               d={pathD}
               fill="none"
               stroke={bridge.color}
-              strokeOpacity="0.45"
-              strokeWidth="4"
+              strokeOpacity="0.48"
+              strokeWidth="4.2"
               vectorEffect="non-scaling-stroke"
             />
             <path
               d={pathD}
               fill="none"
               stroke="#FEF3C7"
-              strokeOpacity="0.9"
+              strokeOpacity="0.92"
               strokeWidth="1.6"
               strokeDasharray="10 12"
               vectorEffect="non-scaling-stroke"
@@ -227,14 +264,30 @@ export function OrreryFieldSVG({
         );
       })}
 
-      {/* Active Singularity -> Inspected Target Energy Beam */}
+      {/* Live Quantum Weaver Targeting Ray from Anchor A toward Pointer (rAF-driven) */}
+      {weaverAnchor && (
+        <line
+          ref={weaverRayRef}
+          x1={toX(weaverAnchor.xPct)}
+          y1={toY(weaverAnchor.yPct)}
+          x2={sx}
+          y2={sy}
+          stroke={weaverAnchor.accentColor}
+          strokeOpacity="0.72"
+          strokeWidth="1.8"
+          strokeDasharray="6 6"
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
+
+      {/* Active Singularity -> Inspected Target Energy Conduit */}
       {activePoint && (
         <g>
           <path
             d={buildCurvedPath(sx, sy, activePoint.x, activePoint.y)}
             fill="none"
             stroke={activePoint.color}
-            strokeOpacity={wormholeKey === activePoint.key ? "0.55" : "0.32"}
+            strokeOpacity={wormholeKey === activePoint.key ? "0.55" : "0.3"}
             strokeWidth={wormholeKey === activePoint.key ? "6" : "4"}
             vectorEffect="non-scaling-stroke"
           />
@@ -251,10 +304,10 @@ export function OrreryFieldSVG({
           <circle
             cx={activePoint.x}
             cy={activePoint.y}
-            r="16"
+            r="22"
             fill="none"
             stroke={activePoint.color}
-            strokeOpacity="0.55"
+            strokeOpacity="0.6"
             strokeWidth="1.4"
             vectorEffect="non-scaling-stroke"
           />

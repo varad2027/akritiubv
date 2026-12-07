@@ -57,7 +57,7 @@ export type InspectedSpatialTarget =
   | SpatialEventNode;
 
 export const SINGULARITY_POS = { xPct: 50, yPct: 48 } as const;
-export const ANOMALY_POS = { xPct: 61, yPct: 83 } as const;
+export const ANOMALY_POS = { xPct: 59, yPct: 84 } as const;
 
 export const SPATIAL_SECTORS: readonly SpatialSectorNode[] = [
   {
@@ -80,7 +80,7 @@ export const SPATIAL_SECTORS: readonly SpatialSectorNode[] = [
     ],
     accentColor: "#38BDF8",
     secondaryColor: "#7C3AED",
-    xPct: 73,
+    xPct: 72,
     yPct: 20,
   },
   {
@@ -102,8 +102,8 @@ export const SPATIAL_SECTORS: readonly SpatialSectorNode[] = [
     ],
     accentColor: "#22D3EE",
     secondaryColor: "#E879F9",
-    xPct: 88,
-    yPct: 30,
+    xPct: 86,
+    yPct: 25,
   },
   {
     kind: "sector",
@@ -124,8 +124,8 @@ export const SPATIAL_SECTORS: readonly SpatialSectorNode[] = [
     ],
     accentColor: "#F97316",
     secondaryColor: "#A855F7",
-    xPct: 72,
-    yPct: 44,
+    xPct: 70,
+    yPct: 46,
   },
   {
     kind: "sector",
@@ -146,8 +146,8 @@ export const SPATIAL_SECTORS: readonly SpatialSectorNode[] = [
     ],
     accentColor: "#60A5FA",
     secondaryColor: "#38BDF8",
-    xPct: 88,
-    yPct: 55,
+    xPct: 89,
+    yPct: 50,
   },
   {
     kind: "sector",
@@ -168,8 +168,8 @@ export const SPATIAL_SECTORS: readonly SpatialSectorNode[] = [
     ],
     accentColor: "#A855F7",
     secondaryColor: "#E879F9",
-    xPct: 73,
-    yPct: 69,
+    xPct: 72,
+    yPct: 72,
   },
   {
     kind: "sector",
@@ -190,20 +190,20 @@ export const SPATIAL_SECTORS: readonly SpatialSectorNode[] = [
     ],
     accentColor: "#E879F9",
     secondaryColor: "#38BDF8",
-    xPct: 88,
-    yPct: 78,
+    xPct: 86,
+    yPct: 76,
   },
 ] as const;
 
 const EVENT_CONSTELLATION_COORDS: readonly { xPct: number; yPct: number }[] = [
   { xPct: 12, yPct: 17 },
-  { xPct: 27, yPct: 26 },
-  { xPct: 11, yPct: 35 },
-  { xPct: 26, yPct: 44 },
-  { xPct: 11, yPct: 53 },
-  { xPct: 26, yPct: 62 },
-  { xPct: 12, yPct: 71 },
-  { xPct: 27, yPct: 80 },
+  { xPct: 27, yPct: 22 },
+  { xPct: 9, yPct: 36 },
+  { xPct: 30, yPct: 40 },
+  { xPct: 9, yPct: 56 },
+  { xPct: 30, yPct: 59 },
+  { xPct: 12, yPct: 76 },
+  { xPct: 26, yPct: 77 },
 ] as const;
 
 export const SPATIAL_EVENTS: readonly SpatialEventNode[] = CONFIRMED_EVENTS.map(

@@ -11,6 +11,8 @@ import {
 import Link from "next/link";
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Eye,
   Flame,
@@ -59,19 +61,23 @@ function toPixelPoint(xPct: number, yPct: number) {
 }
 
 /**
- * NEBULA GENESIS Spatial Universe Homepage (`/`).
- * Desktop/Tablet (`md+`): Interactive central Genesis Singularity surrounded by
- * sweeping 8-Event Constellation Arc (left) and 6-Sector Destination Portals (right),
- * reactive SVG energy conduits, pointer perspective field, Eclipse Ley Lens,
- * Quantum Weaver cross-linking, Harmonic Triad tuner, Rogue Anomaly Φ-04,
- * and Singularity Collapse flare.
- * Mobile (`< md`): Dedicated touch celestial exploration deck (`MobileCosmosDeck`).
+ * NEBULA GENESIS Spatial Universe Homepage 6.0 (`/`).
+ * Features:
+ * - Living Canvas + SVG Genesis Singularity core with exploration progress arc
+ * - 3-tier differential pointer parallax (far guide orbits, mid core, near nodes)
+ * - Sculpted circular Planetary Event Worlds (left spiral) & Beacon Sectors (right arc)
+ * - Autonomous ambient solar-wind whisper loop when idle
+ * - Quantum Weaver live targeting ray + persistent cross-node bridges
+ * - Void Eclipse Ley Lens, Harmonic Triad Locks, Anomaly Φ-04, Collapse Flare
+ * - Above-the-fold compact Spatial Telemetry Lens at 1280x800 & 1440x900
+ * - Dedicated Mobile-First Touch Deck (< 768px)
  */
 export function NebulaGenesisHome() {
   const {
     exploredEventIds,
     discoveredSecrets,
     totalEventsCount,
+    isIdle,
     emitCosmicPulse,
     setGravityWell,
     recordSecretDiscovery,
@@ -81,6 +87,7 @@ export function NebulaGenesisHome() {
   const { navigateWithWarp } = usePageTransition();
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const weaverRayRef = useRef<SVGLineElement | null>(null);
   const flareTimerRef = useRef<number | null>(null);
   const wormholeTimerRef = useRef<number | null>(null);
 
@@ -102,6 +109,9 @@ export function NebulaGenesisHome() {
   const [bridges, setBridges] = useState<FilamentBridge[]>([]);
   const [wormholeKey, setWormholeKey] = useState<string | null>(null);
   const [anomalyFound, setAnomalyFound] = useState(false);
+  const [ambientPulseEventId, setAmbientPulseEventId] = useState<string | null>(
+    null,
+  );
 
   const triadCount = triadState.filter(Boolean).length;
 
@@ -117,7 +127,33 @@ export function NebulaGenesisHome() {
     };
   }, [setGravityWell]);
 
-  // Smooth rAF desktop pointer perspective & nebula spotlight (disabled under touch & reduced-motion)
+  // Autonomous Living Cosmos heartbeat: periodic soft filament whisper across worlds
+  useEffect(() => {
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionQuery.matches || !isIdle) {
+      return;
+    }
+
+    let stepIdx = 0;
+    let clearTimer: number | null = null;
+    const intervalId = window.setInterval(() => {
+      if (document.hidden || motionQuery.matches) return;
+      const evt = SPATIAL_EVENTS[stepIdx % SPATIAL_EVENTS.length];
+      stepIdx += 1;
+      if (!evt) return;
+      setAmbientPulseEventId(evt.id);
+      if (clearTimer !== null) window.clearTimeout(clearTimer);
+      clearTimer = window.setTimeout(() => setAmbientPulseEventId(null), 2400);
+    }, 5200);
+
+    return () => {
+      window.clearInterval(intervalId);
+      if (clearTimer !== null) window.clearTimeout(clearTimer);
+      setAmbientPulseEventId(null);
+    };
+  }, [isIdle]);
+
+  // Smooth rAF 3-layer pointer parallax + live Quantum Weaver cursor targeting ray
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -138,12 +174,21 @@ export function NebulaGenesisHome() {
       !document.hidden;
 
     const applyVars = (mx: number, my: number) => {
-      const px = ((mx - 50) / 50) * -12;
-      const py = ((my - 50) / 50) * -10;
+      const nx = (mx - 50) / 50;
+      const ny = (my - 50) / 50;
       stage.style.setProperty("--orrery-mx", `${mx.toFixed(1)}%`);
       stage.style.setProperty("--orrery-my", `${my.toFixed(1)}%`);
-      stage.style.setProperty("--orrery-px", `${px.toFixed(2)}px`);
-      stage.style.setProperty("--orrery-py", `${py.toFixed(2)}px`);
+      stage.style.setProperty("--orrery-px-far", `${(nx * -5).toFixed(2)}px`);
+      stage.style.setProperty("--orrery-py-far", `${(ny * -4).toFixed(2)}px`);
+      stage.style.setProperty("--orrery-px-mid", `${(nx * -11).toFixed(2)}px`);
+      stage.style.setProperty("--orrery-py-mid", `${(ny * -9).toFixed(2)}px`);
+      stage.style.setProperty("--orrery-px-near", `${(nx * -18).toFixed(2)}px`);
+      stage.style.setProperty("--orrery-py-near", `${(ny * -14).toFixed(2)}px`);
+
+      if (weaverRayRef.current) {
+        weaverRayRef.current.setAttribute("x2", (mx * 10).toFixed(1));
+        weaverRayRef.current.setAttribute("y2", (my * 6.2).toFixed(1));
+      }
     };
 
     const tick = () => {
@@ -151,8 +196,8 @@ export function NebulaGenesisHome() {
         rafId = null;
         return;
       }
-      currMx += (targetMx - currMx) * 0.12;
-      currMy += (targetMy - currMy) * 0.12;
+      currMx += (targetMx - currMx) * 0.13;
+      currMy += (targetMy - currMy) * 0.13;
       applyVars(currMx, currMy);
 
       if (Math.abs(targetMx - currMx) > 0.1 || Math.abs(targetMy - currMy) > 0.1) {
@@ -190,10 +235,16 @@ export function NebulaGenesisHome() {
 
     const onMediaChange = () => {
       if (!canAnimate()) {
-        stage.style.removeProperty("--orrery-mx");
-        stage.style.removeProperty("--orrery-my");
-        stage.style.removeProperty("--orrery-px");
-        stage.style.removeProperty("--orrery-py");
+        [
+          "--orrery-mx",
+          "--orrery-my",
+          "--orrery-px-far",
+          "--orrery-py-far",
+          "--orrery-px-mid",
+          "--orrery-py-mid",
+          "--orrery-px-near",
+          "--orrery-py-near",
+        ].forEach((prop) => stage.style.removeProperty(prop));
       }
     };
 
@@ -321,7 +372,7 @@ export function NebulaGenesisHome() {
     [emitCosmicPulse, recordSecretDiscovery, reportInteraction],
   );
 
-  // Moment 4: Intercept Hidden Rogue Anomaly Φ-04
+  // Moment 4: Inspect Hidden Rogue Anomaly Φ-04
   const handleInspectAnomaly = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
       const { ox, oy } = getNormalizedCoords(e);
@@ -487,14 +538,36 @@ export function NebulaGenesisHome() {
             active: true,
             x: (rect.left + rect.width * 0.5) / Math.max(1, window.innerWidth),
             y: (rect.top + rect.height * 0.5) / Math.max(1, window.innerHeight),
-            strength: 0.42,
-            radius: 150,
+            strength: 0.44,
+            radius: 155,
             accentColor: node.accentColor,
           });
         }
       }
     },
     [prefetchEventSlug, setGravityWell],
+  );
+
+  const cycleInspectedEvent = useCallback(
+    (dir: -1 | 1) => {
+      reportInteraction(1000);
+      const currentIdx =
+        inspected.kind === "event"
+          ? SPATIAL_EVENTS.findIndex((e) => e.id === inspected.id)
+          : -1;
+      const nextIdx =
+        currentIdx === -1
+          ? dir === 1
+            ? 0
+            : SPATIAL_EVENTS.length - 1
+          : (currentIdx + dir + SPATIAL_EVENTS.length) % SPATIAL_EVENTS.length;
+      const nextEvt = SPATIAL_EVENTS[nextIdx];
+      if (nextEvt) {
+        setInspected(nextEvt);
+        prefetchEventSlug(nextEvt.slug);
+      }
+    },
+    [inspected, prefetchEventSlug, reportInteraction],
   );
 
   const handleReplayIntro = useCallback(() => {
@@ -528,7 +601,7 @@ export function NebulaGenesisHome() {
         badge: `${inspected.code} // CONFIRMED EVENT`,
         status: "DETAILS TBA",
         title: inspected.name,
-        description: `Official event portal inside the ${SITE_INFO.name} Constellation at ${SITE_INFO.institution}. Verified format, schedule, and venue will appear once published.`,
+        description: `Confirmed event portal in the ${SITE_INFO.name} Constellation (${SITE_INFO.institution}). Official format, timings, and rules will publish soon.`,
         href: inspected.href,
         cta: `Enter ${inspected.name}`,
         accent: inspected.accentColor,
@@ -538,24 +611,24 @@ export function NebulaGenesisHome() {
     }
     if (inspected.kind === "anomaly") {
       return {
-        badge: "DEEP-FIELD ANOMALY // Φ-04",
-        status: anomalyFound ? "SIGNAL DECRYPTED" : "UNCATALOGUED",
-        title: "NEBULA GENESIS Coordinate Beacon",
-        description: `${SITE_INFO.institution} Technical Festival orbital anchor. Coordinates aligned across six Universe Sectors and eight confirmed competitions.`,
+        badge: "ANOMALY // Φ-04",
+        status: anomalyFound ? "DECRYPTED" : "UNCATALOGUED",
+        title: "NEBULA GENESIS Origin Signal",
+        description: `${SITE_INFO.institution} orbital beacon locked across six Universe Sectors and eight confirmed competitions.`,
         href: "/universe",
-        cta: "Explore Festival Universe",
+        cta: "Explore Universe",
         accent: "#22D3EE",
         secondary: "#A855F7",
         key: "anomaly",
       };
     }
     return {
-      badge: "SECTOR 01 // GENESIS SINGULARITY",
+      badge: "SECTOR 01 // GENESIS CORE",
       status: SITE_INFO.datesLabel,
       title: `${SITE_INFO.name} — ${SITE_INFO.theme}`,
-      description: `${SITE_INFO.subtitle} Hover or focus any orbital world to transfer energy; click the Central Singularity 3× to ignite a plasma flare.`,
+      description: `${SITE_INFO.subtitle} Approach any celestial node to transfer energy, or charge the Central Core 3× for a plasma flare.`,
       href: "/events",
-      cta: "Explore Event Constellation",
+      cta: "Explore Events",
       accent: "#F97316",
       secondary: "#A855F7",
       key: "singularity",
@@ -570,39 +643,29 @@ export function NebulaGenesisHome() {
         eclipseMode ? "bg-[#020309]/88" : "bg-transparent"
       }`}
     >
-      {/* Top Unified Origin Strip (Single <h1> Across All Viewports) */}
-      <div className="relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] bg-[#04060D]/45 px-4 py-3.5 backdrop-blur-md sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="inline-block h-2 w-2 rounded-full bg-orange-400 shadow-[0_0_10px_#F97316]"
-              aria-hidden="true"
-            />
-            <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-sky-300">
-              {SITE_INFO.institution} {"//"} {SITE_INFO.theme}
-            </span>
-          </div>
-
-          <div className="flex items-baseline gap-3">
-            <h1
-              id="nebula-home-title"
-              className="akriti-title-sheen font-display text-2xl font-extrabold tracking-[0.04em] sm:text-3xl lg:text-[2rem]"
-            >
-              {SITE_INFO.name}
-            </h1>
-            <span className="hidden sm:inline-block rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] tracking-[0.16em] text-white/75">
-              {SITE_INFO.datesLabel}
-            </span>
-          </div>
+      {/* Sleek Edge-Integrated Origin Crest + Atmospheric Instrument Capsules */}
+      <div className="relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 pt-3 pb-1.5 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1
+            id="nebula-home-title"
+            className="akriti-title-sheen font-display text-2xl font-extrabold tracking-[0.04em] sm:text-[1.75rem] lg:text-[2rem]"
+          >
+            {SITE_INFO.name}
+          </h1>
+          <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-sky-300/90">
+            {SITE_INFO.theme} {"//"} {SITE_INFO.institution}
+          </span>
+          <span className="hidden sm:inline-block rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] tracking-[0.14em] text-white/75">
+            {SITE_INFO.datesLabel}
+          </span>
         </div>
 
-        {/* Desktop & Tablet Spatial Instrument Controls */}
-        <div className="hidden md:flex flex-wrap items-center gap-2">
-          {/* Moment 5: Harmonic Triad Lock Pills */}
+        {/* Desktop & Tablet Compact Atmospheric Capsules */}
+        <div className="hidden md:flex flex-wrap items-center gap-1.5">
           <div
             role="group"
             aria-label="Harmonic Frequency Triad Locks"
-            className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#050814]/80 p-1"
+            className="flex items-center gap-1 rounded-full border border-white/10 bg-[#050814]/80 p-1 backdrop-blur-md"
           >
             {(["IGN", "FLUX", "RES"] as const).map((shortLabel, idx) => {
               const locked = triadState[idx as 0 | 1 | 2];
@@ -613,7 +676,7 @@ export function NebulaGenesisHome() {
                   onClick={(e) => handleToggleTriad(idx as 0 | 1 | 2, e)}
                   aria-pressed={locked}
                   aria-label={`Toggle Harmonic Lock ${shortLabel}`}
-                  className={`min-h-9 rounded-lg px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                  className={`min-h-8 rounded-full px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
                     locked
                       ? "bg-fuchsia-500/25 text-fuchsia-100 border border-fuchsia-400/50"
                       : "text-white/60 hover:text-white border border-transparent"
@@ -625,22 +688,20 @@ export function NebulaGenesisHome() {
             })}
           </div>
 
-          {/* Moment 3: Void Eclipse Ley Lens */}
           <button
             type="button"
             onClick={handleToggleEclipse}
             aria-pressed={eclipseMode}
-            className={`min-h-11 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+            className={`min-h-10 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer backdrop-blur-md ${
               eclipseMode
                 ? "border-purple-400/60 bg-purple-500/20 text-purple-100"
-                : "border-white/15 bg-white/[0.04] text-white/80 hover:border-purple-400/40"
+                : "border-white/15 bg-[#050814]/70 text-white/80 hover:border-purple-400/40"
             }`}
           >
             <Eye className="h-3.5 w-3.5 text-purple-300" aria-hidden="true" />
             <span>Eclipse Lens</span>
           </button>
 
-          {/* Moment 2: Quantum Weaver Mode */}
           <button
             type="button"
             onClick={() => {
@@ -648,10 +709,10 @@ export function NebulaGenesisHome() {
               setWeaverAnchor(null);
             }}
             aria-pressed={weaverMode}
-            className={`min-h-11 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+            className={`min-h-10 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer backdrop-blur-md ${
               weaverMode
                 ? "border-sky-400/70 bg-sky-500/25 text-sky-100"
-                : "border-white/15 bg-white/[0.04] text-white/80 hover:border-sky-400/40"
+                : "border-white/15 bg-[#050814]/70 text-white/80 hover:border-sky-400/40"
             }`}
           >
             <Link2 className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
@@ -661,7 +722,7 @@ export function NebulaGenesisHome() {
           <button
             type="button"
             onClick={handleReplayIntro}
-            className="focus-ring-nebula min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 font-mono text-[10px] tracking-[0.16em] uppercase text-white/75 hover:border-white/35 hover:text-white transition-colors motion-reduce:hidden cursor-pointer"
+            className="focus-ring-nebula min-h-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#050814]/70 px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase text-white/75 hover:border-white/35 hover:text-white transition-colors motion-reduce:hidden cursor-pointer backdrop-blur-md"
           >
             <RotateCw className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
             <span>Replay Intro</span>
@@ -669,55 +730,55 @@ export function NebulaGenesisHome() {
         </div>
       </div>
 
-      {/* DESKTOP & TABLET SPATIAL ORRERY ENVIRONMENT (md+) */}
+      {/* DESKTOP & TABLET TRI-DEPTH SPATIAL ORRERY STAGE (md+) */}
       <div className="hidden md:block">
         <div
           ref={stageRef}
-          className="relative mx-auto max-w-[1440px] h-[510px] lg:h-[520px] xl:h-[585px] overflow-hidden"
+          className="relative mx-auto max-w-[1440px] h-[470px] lg:h-[485px] xl:h-[550px] overflow-hidden"
         >
-          {/* Reactive Cursor Nebula Spotlight Field */}
+          {/* Reactive Cursor Radial Glow Field */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 transition-opacity duration-500"
             style={{
-              background: `radial-gradient(620px circle at var(--orrery-mx, ${SINGULARITY_POS.xPct}%) var(--orrery-my, ${SINGULARITY_POS.yPct}%), ${activeAccent}1F, transparent 62%)`,
+              background: `radial-gradient(640px circle at var(--orrery-mx, ${SINGULARITY_POS.xPct}%) var(--orrery-my, ${SINGULARITY_POS.yPct}%), ${activeAccent}22, transparent 62%)`,
             }}
           />
 
           {/* Subtle Left / Right Wing Coordinates */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-4 left-6 lg:left-8 flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-sky-300/75"
+            className="pointer-events-none absolute top-3 left-6 lg:left-8 flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] uppercase text-sky-300/70"
           >
             <Sparkles className="h-3 w-3" />
-            <span>LEFT CONSTELLATION // 8 EVENT WORLDS</span>
+            <span>8 EVENT WORLDS</span>
           </div>
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-4 right-6 lg:right-8 flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-purple-300/75"
+            className="pointer-events-none absolute top-3 right-6 lg:right-8 flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] uppercase text-purple-300/70"
           >
-            <span>RIGHT ORBIT // 6 UNIVERSE SECTORS</span>
+            <span>6 UNIVERSE SECTORS</span>
             <Orbit className="h-3 w-3" />
           </div>
 
           {weaverMode && (
             <div
               role="status"
-              className="pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 z-30 rounded-full border border-sky-400/50 bg-[#050A18]/90 px-4 py-1.5 font-mono text-[11px] tracking-[0.14em] text-sky-200 backdrop-blur-md"
+              className="pointer-events-none absolute top-9 left-1/2 -translate-x-1/2 z-30 rounded-full border border-sky-400/50 bg-[#050A18]/92 px-4 py-1 font-mono text-[10px] tracking-[0.14em] text-sky-200 backdrop-blur-md"
             >
               {weaverAnchor
-                ? `WEAVER: Select second node to link with ${weaverAnchor.kind === "event" ? weaverAnchor.name : weaverAnchor.label}`
-                : "QUANTUM WEAVER ACTIVE: Click any two nodes to weave a filament"}
+                ? `WEAVER: Select target node to link with ${weaverAnchor.kind === "event" ? weaverAnchor.name : weaverAnchor.label}`
+                : "QUANTUM WEAVER ACTIVE: Click any two celestial nodes to weave a bridge"}
             </div>
           )}
 
-          {/* Subtle Pointer-Parallax Layer Holding SVG Conduits, Singularity & Celestial Portals */}
+          {/* Far & Mid Depth Plane: SVG Spatial Field & Singularity Core */}
           <div
-            className="relative h-full w-full will-change-transform motion-reduce:transform-none"
+            className="absolute inset-0 will-change-transform motion-reduce:transform-none"
             style={{
               transform:
-                "translate3d(var(--orrery-px, 0px), var(--orrery-py, 0px), 0)",
+                "translate3d(var(--orrery-px-far, 0px), var(--orrery-py-far, 0px), 0)",
             }}
           >
             <OrreryFieldSVG
@@ -725,12 +786,23 @@ export function NebulaGenesisHome() {
               eclipseMode={eclipseMode}
               wormholeKey={wormholeKey}
               triadCount={triadCount}
+              exploredEventIds={exploredEventIds}
+              ambientPulseEventId={ambientPulseEventId}
+              weaverAnchor={weaverAnchor}
+              weaverRayRef={weaverRayRef}
               bridges={bridges}
             />
+          </div>
 
-            {/* Central Genesis Singularity */}
+          <div
+            className="pointer-events-none absolute inset-0 flex items-center justify-center will-change-transform motion-reduce:transform-none"
+            style={{
+              transform:
+                "translate3d(var(--orrery-px-mid, 0px), var(--orrery-py-mid, 0px), 0)",
+            }}
+          >
             <div
-              className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
+              className="pointer-events-auto absolute z-20 -translate-x-1/2 -translate-y-1/2"
               style={{
                 left: `${SINGULARITY_POS.xPct}%`,
                 top: `${SINGULARITY_POS.yPct}%`,
@@ -741,33 +813,55 @@ export function NebulaGenesisHome() {
                 flareActive={flareActive}
                 eclipseMode={eclipseMode}
                 triadCount={triadCount}
+                exploredCount={exploredEventIds.length}
+                totalEventsCount={totalEventsCount}
                 activeAccent={activeAccent}
                 isSelected={inspected.kind === "singularity"}
                 onIgnite={handleIgniteSingularity}
                 onInspect={() => setInspected({ kind: "singularity" })}
               />
             </div>
+          </div>
 
-            {/* LEFT CONSTELLATION: 8 CONFIRMED EVENT WORLDS */}
+          {/* Near Depth Plane: Sculpted 8 Planetary Event Worlds + 6 Sector Beacons + Anomaly Φ-04 */}
+          <div
+            className="relative h-full w-full will-change-transform motion-reduce:transform-none"
+            style={{
+              transform:
+                "translate3d(var(--orrery-px-near, 0px), var(--orrery-py-near, 0px), 0)",
+            }}
+          >
+            {/* LEFT CONSTELLATION: 8 CIRCULAR PLANETARY EVENT WORLDS */}
             {SPATIAL_EVENTS.map((evt) => {
               const isSelected =
                 inspected.kind === "event" && inspected.id === evt.id;
+              const isExplored = exploredEventIds.includes(evt.id);
               const isAnchored = weaverAnchor?.key === evt.key;
-              const nodeClassName = `focus-ring-nebula group relative flex items-center gap-2 rounded-2xl border px-2.5 py-1.5 backdrop-blur-md transition-all duration-300 cursor-pointer ${
-                isAnchored
-                  ? "border-sky-300 bg-sky-500/25 scale-105"
-                  : isSelected
-                    ? "border-white/45 bg-[#081024]/95 scale-105"
-                    : "border-white/12 bg-[#050916]/82 hover:border-white/35 hover:scale-105"
+              const isPulsing = ambientPulseEventId === evt.id;
+
+              const orbClasses = `focus-ring-nebula group relative flex flex-col items-center cursor-pointer transition-transform duration-300 ${
+                isSelected || isAnchored ? "scale-110" : "hover:scale-108"
               }`;
-              const nodeStyle = isSelected
-                ? { boxShadow: `0 0 24px -6px ${evt.accentColor}` }
-                : undefined;
+
               const innerContent = (
                 <>
                   <div
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#040712] p-1"
-                    style={{ borderColor: `${evt.accentColor}55` }}
+                    className={`relative flex h-11 w-11 lg:h-12 lg:w-12 items-center justify-center rounded-full border p-1.5 backdrop-blur-md transition-all duration-300 ${
+                      isAnchored
+                        ? "border-sky-300 bg-sky-500/25"
+                        : isSelected
+                          ? "border-white/75 bg-[#081024]/95"
+                          : isExplored
+                            ? "border-sky-400/60 bg-[#060D20]/90"
+                            : isPulsing
+                              ? "border-white/50 bg-[#070E22]/90"
+                              : "border-white/20 bg-[#050916]/85 group-hover:border-white/55"
+                    }`}
+                    style={
+                      isSelected || isAnchored || isExplored
+                        ? { boxShadow: `0 0 22px -4px ${evt.accentColor}` }
+                        : undefined
+                    }
                   >
                     <EventMotif
                       motif={evt.motif}
@@ -775,19 +869,15 @@ export function NebulaGenesisHome() {
                       secondaryColor={evt.secondaryColor}
                       className="h-full w-full"
                     />
-                  </div>
-                  <div className="hidden lg:flex flex-col text-left max-w-[138px]">
                     <span
-                      className="font-mono text-[9px] leading-none tracking-[0.16em]"
+                      aria-hidden="true"
+                      className="absolute -top-1 -right-1 rounded-full bg-[#040712] border border-white/15 px-1 font-mono text-[8px] leading-tight"
                       style={{ color: evt.accentColor }}
                     >
-                      {evt.code}
-                    </span>
-                    <span className="mt-0.5 truncate font-display text-xs font-semibold text-white">
-                      {evt.name}
+                      {evt.code.replace("EVT-", "")}
                     </span>
                   </div>
-                  <span className="lg:hidden font-display text-[11px] leading-tight font-semibold text-white max-w-[118px] text-left">
+                  <span className="mt-1 rounded-full bg-[#04060E]/80 px-2 py-0.5 font-display text-[11px] font-semibold leading-tight text-white/95 backdrop-blur-sm whitespace-nowrap shadow-sm border border-white/[0.06]">
                     {evt.name}
                   </span>
                 </>
@@ -807,8 +897,7 @@ export function NebulaGenesisHome() {
                       onFocus={(e) => handleNodeApproach(evt, e.currentTarget)}
                       onClick={(e) => handleWeaverButtonClick(evt, e)}
                       aria-label={`Weave filament using ${evt.name}`}
-                      className={nodeClassName}
-                      style={nodeStyle}
+                      className={orbClasses}
                     >
                       {innerContent}
                     </button>
@@ -827,8 +916,7 @@ export function NebulaGenesisHome() {
                         )
                       }
                       aria-label={`${evt.code}: ${evt.name} — Open event portal`}
-                      className={nodeClassName}
-                      style={nodeStyle}
+                      className={orbClasses}
                     >
                       {innerContent}
                     </Link>
@@ -837,48 +925,42 @@ export function NebulaGenesisHome() {
               );
             })}
 
-            {/* RIGHT ORBIT: 6 DESTINATION PORTALS (Events, Experiences, About AKRITI, Sponsors, Team, Contact) */}
+            {/* RIGHT ORBIT: 6 SCULPTED BEACON DESTINATION PORTALS */}
             {SPATIAL_SECTORS.map((sec) => {
               const Icon = SECTOR_ICONS[sec.id];
               const isSelected =
                 inspected.kind === "sector" && inspected.id === sec.id;
               const isAnchored = weaverAnchor?.key === sec.key;
-              const nodeClassName = `focus-ring-nebula group relative flex items-center gap-2.5 rounded-2xl border px-3 py-2 backdrop-blur-md transition-all duration-300 cursor-pointer ${
-                isAnchored
-                  ? "border-sky-300 bg-sky-500/25 scale-105"
-                  : isSelected
-                    ? "border-white/45 bg-[#081024]/95 scale-105"
-                    : "border-white/15 bg-[#050916]/84 hover:border-white/40 hover:scale-105"
+
+              const sectorClasses = `focus-ring-nebula group relative flex flex-col items-center cursor-pointer transition-transform duration-300 ${
+                isSelected || isAnchored ? "scale-110" : "hover:scale-108"
               }`;
-              const nodeStyle = isSelected
-                ? { boxShadow: `0 0 26px -6px ${sec.accentColor}` }
-                : undefined;
+
               const innerContent = (
                 <>
-                  <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border"
-                    style={{
-                      borderColor: `${sec.accentColor}55`,
-                      backgroundColor: `${sec.accentColor}1A`,
-                    }}
+                  <div
+                    className={`relative flex h-11 w-11 items-center justify-center rounded-2xl border backdrop-blur-md transition-all duration-300 ${
+                      isAnchored
+                        ? "border-sky-300 bg-sky-500/25 rotate-45"
+                        : isSelected
+                          ? "border-white/75 bg-[#081024]/95 rotate-45"
+                          : "border-white/22 bg-[#050916]/88 rotate-45 group-hover:border-white/55"
+                    }`}
+                    style={
+                      isSelected || isAnchored
+                        ? { boxShadow: `0 0 24px -4px ${sec.accentColor}` }
+                        : undefined
+                    }
                   >
                     <Icon
-                      className="h-4 w-4"
+                      className="h-4 w-4 -rotate-45"
                       style={{ color: sec.accentColor }}
                       aria-hidden="true"
                     />
-                  </span>
-                  <div className="flex flex-col text-left">
-                    <span
-                      className="font-mono text-[9px] leading-none tracking-[0.16em] uppercase"
-                      style={{ color: sec.accentColor }}
-                    >
-                      {sec.code}
-                    </span>
-                    <span className="mt-0.5 whitespace-nowrap font-display text-xs lg:text-sm font-bold text-white">
-                      {sec.label}
-                    </span>
                   </div>
+                  <span className="mt-1.5 rounded-full bg-[#04060E]/82 px-2.5 py-0.5 font-display text-[11px] lg:text-xs font-bold text-white whitespace-nowrap border border-white/[0.08]">
+                    {sec.label}
+                  </span>
                 </>
               );
 
@@ -896,8 +978,7 @@ export function NebulaGenesisHome() {
                       onFocus={(e) => handleNodeApproach(sec, e.currentTarget)}
                       onClick={(e) => handleWeaverButtonClick(sec, e)}
                       aria-label={`Weave filament using ${sec.label}`}
-                      className={nodeClassName}
-                      style={nodeStyle}
+                      className={sectorClasses}
                     >
                       {innerContent}
                     </button>
@@ -916,8 +997,7 @@ export function NebulaGenesisHome() {
                         )
                       }
                       aria-label={`${sec.label} (${sec.cosmicName}) — Navigate to ${sec.href}`}
-                      className={nodeClassName}
-                      style={nodeStyle}
+                      className={sectorClasses}
                     >
                       {innerContent}
                     </Link>
@@ -926,7 +1006,7 @@ export function NebulaGenesisHome() {
               );
             })}
 
-            {/* Moment 4: Uncatalogued Drifting Rogue Anomaly Φ-04 */}
+            {/* Hidden Uncatalogued Rogue Anomaly Φ-04 */}
             <div
               className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
               style={{
@@ -939,10 +1019,10 @@ export function NebulaGenesisHome() {
                 onClick={handleInspectAnomaly}
                 onFocus={() => setInspected({ kind: "anomaly" })}
                 aria-label="Inspect uncatalogued spatial anomaly Phi-04"
-                className={`focus-ring-nebula min-h-11 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[10px] tracking-[0.18em] uppercase transition-all duration-300 cursor-pointer ${
+                className={`focus-ring-nebula min-h-10 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.16em] uppercase transition-all duration-300 cursor-pointer ${
                   anomalyFound || eclipseMode
                     ? "border-cyan-400/55 bg-cyan-500/15 text-cyan-200 opacity-100"
-                    : "border-cyan-400/20 bg-[#050A18]/75 text-cyan-300/65 opacity-60 hover:opacity-100 hover:border-cyan-400/60"
+                    : "border-cyan-400/25 bg-[#050A18]/75 text-cyan-300/70 opacity-65 hover:opacity-100 hover:border-cyan-400/60"
                 }`}
               >
                 <Radio className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
@@ -952,35 +1032,58 @@ export function NebulaGenesisHome() {
           </div>
         </div>
 
-        {/* Bottom Docked Spatial Lens Telemetry Panel (Desktop & Tablet) */}
-        <div className="relative z-20 mx-auto max-w-6xl px-6 pb-6 xl:pb-8">
-          <div className="rounded-3xl border border-white/12 bg-[#050916]/88 backdrop-blur-md px-6 py-4 shadow-[0_18px_60px_rgba(0,0,0,0.5)]">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-              <div className="max-w-2xl">
-                <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+        {/* Sleek Single-Row Docked Spatial Lens Capsule (Fits Above Fold @ 1280x800 & 1440x900) */}
+        <div className="relative z-20 mx-auto max-w-6xl px-5 pb-4 xl:pb-6">
+          <div className="rounded-3xl border border-white/12 bg-[#050916]/88 backdrop-blur-md px-5 py-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="min-w-0 max-w-xl">
+                <div className="flex flex-wrap items-center gap-2 mb-0.5">
                   <span
-                    className="font-mono text-[10px] tracking-[0.2em] uppercase"
+                    className="font-mono text-[10px] tracking-[0.18em] uppercase"
                     style={{ color: dockTarget.accent }}
                   >
                     {dockTarget.badge}
                   </span>
-                  <span className="rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] tracking-[0.14em] text-white/75">
+                  <span className="rounded-full border border-white/15 bg-white/[0.04] px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] text-white/75">
                     {dockTarget.status}
                   </span>
                 </div>
-                <h2 className="font-display text-lg lg:text-xl font-bold text-white">
+                <h2 className="font-display text-base lg:text-lg font-bold text-white truncate">
                   {dockTarget.title}
                 </h2>
-                <p className="mt-1 text-xs lg:text-sm leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-0.5 text-xs leading-snug text-[var(--text-secondary)] line-clamp-2">
                   {dockTarget.description}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <span className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 font-mono text-[10px] tracking-[0.14em] text-white/70">
-                  EVENTS {exploredEventIds.length}/{totalEventsCount} · SECRETS{" "}
-                  {discoveredSecrets.length}
-                </span>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {/* Interactive Event Constellation Cycle Stepper */}
+                <div
+                  role="group"
+                  aria-label="Cycle through eight confirmed event worlds"
+                  className="inline-flex items-center rounded-xl border border-white/10 bg-white/[0.03] p-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => cycleInspectedEvent(-1)}
+                    aria-label="Inspect previous event world"
+                    className="focus-ring-nebula min-h-9 min-w-9 inline-flex items-center justify-center rounded-lg text-white/75 hover:bg-white/[0.08] hover:text-white cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <span className="px-2 font-mono text-[10px] tracking-[0.12em] text-white/70">
+                    EVENTS {exploredEventIds.length}/{totalEventsCount} · SECRETS{" "}
+                    {discoveredSecrets.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => cycleInspectedEvent(1)}
+                    aria-label="Inspect next event world"
+                    className="focus-ring-nebula min-h-9 min-w-9 inline-flex items-center justify-center rounded-lg text-white/75 hover:bg-white/[0.08] hover:text-white cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
 
                 <button
                   type="button"
@@ -993,7 +1096,7 @@ export function NebulaGenesisHome() {
                       dockTarget.key,
                     )
                   }
-                  className="focus-ring-nebula min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-orange-400/35 bg-orange-500/12 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-orange-200 hover:bg-orange-500/22 transition-colors cursor-pointer"
+                  className="focus-ring-nebula min-h-10 inline-flex items-center gap-1.5 rounded-xl border border-orange-400/35 bg-orange-500/12 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-orange-200 hover:bg-orange-500/22 transition-colors cursor-pointer"
                 >
                   <Flame className="h-3.5 w-3.5 text-orange-400" aria-hidden="true" />
                   <span>Supercharge Conduit</span>
@@ -1004,7 +1107,7 @@ export function NebulaGenesisHome() {
                   onClick={() =>
                     window.dispatchEvent(new CustomEvent(OPEN_UNIVERSE_HUB_EVENT))
                   }
-                  className="focus-ring-nebula min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/85 hover:border-white/30 transition-colors cursor-pointer"
+                  className="focus-ring-nebula min-h-10 inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-white/85 hover:border-white/30 transition-colors cursor-pointer"
                 >
                   <Compass className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
                   <span>Hub</span>
@@ -1020,13 +1123,13 @@ export function NebulaGenesisHome() {
                       e,
                     )
                   }
-                  className="focus-ring-nebula min-h-11 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs lg:text-sm font-semibold text-white transition-all hover:brightness-110"
+                  className="focus-ring-nebula min-h-10 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white transition-all hover:brightness-110"
                   style={{
                     background: `linear-gradient(120deg, ${dockTarget.accent}, ${dockTarget.secondary})`,
                   }}
                 >
                   <span>{dockTarget.cta}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -1034,7 +1137,7 @@ export function NebulaGenesisHome() {
         </div>
       </div>
 
-      {/* DEDICATED MOBILE & TOUCH EXPLORATION COMPOSITION (< md) */}
+      {/* DEDICATED MOBILE-FIRST TOUCH CONSTELLATION DECK (< md) */}
       <MobileCosmosDeck
         ignitionStage={ignitionStage}
         flareActive={flareActive}
@@ -1044,6 +1147,7 @@ export function NebulaGenesisHome() {
         bridgesCount={bridges.length}
         discoveredCount={discoveredSecrets.length}
         exploredCount={exploredEventIds.length}
+        exploredEventIds={exploredEventIds}
         totalEventsCount={totalEventsCount}
         onIgniteSingularity={handleIgniteSingularity}
         onToggleEclipse={handleToggleEclipse}
