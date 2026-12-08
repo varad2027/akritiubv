@@ -8,8 +8,8 @@ import { FOOTER_GROUPS, SITE_INFO } from "@/lib/navigation";
  */
 export function Footer() {
   return (
-    <footer className="relative z-10 border-t border-[var(--border-subtle)] bg-[#04060C]/95 backdrop-blur-sm">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+    <footer className="relative z-10 border-t border-white/[0.09] bg-[#04060B] backdrop-blur-sm">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Identity */}
           <div className="space-y-3">

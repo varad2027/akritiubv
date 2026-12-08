@@ -10,8 +10,8 @@ import { SITE_INFO } from "@/lib/navigation";
 
 /**
  * Editorial Hero (`#hero`) — AKRITI 4.0 // NEBULA GENESIS.
- * Prioritizes composed display typography, generous negative space,
- * and one restrained art-directed visual focal frame backed by subtle nebula light.
+ * Composes full-bleed masked artwork with monumental institutional typography,
+ * optical reticle accentuation, and an anchored festival summary ledger.
  */
 export function EditorialHero() {
   const { navigateWithWarp } = usePageTransition();
@@ -38,46 +38,86 @@ export function EditorialHero() {
     <section
       id="hero"
       aria-labelledby="editorial-hero-title"
-      className="section-anchor relative z-10 flex min-h-[calc(100svh-4.5rem)] flex-col justify-between bg-gradient-to-b from-[#06070B]/70 via-[#06070B]/88 to-[#07090F] px-5 pt-10 pb-10 sm:px-8 sm:pt-14 lg:px-12 lg:pt-16"
+      className="section-anchor relative z-10 flex min-h-[calc(100svh-4.5rem)] flex-col justify-between overflow-hidden bg-[#05070E]"
     >
-      {/* Ultra-subtle radial top ambient sheen */}
+      {/* Full-Bleed Atmospheric Backdrop Layered with Feathered Obsidian Mask */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] opacity-60"
-        style={{
-          background:
-            "radial-gradient(ellipse 68% 58% at 62% 18%, rgba(124, 58, 237, 0.14) 0%, rgba(56, 189, 248, 0.06) 45%, transparent 75%)",
-        }}
-      />
+        className="pointer-events-none absolute inset-0 -z-10 select-none"
+      >
+        <div className="relative h-full w-full">
+          <Image
+            src="/images/nebula-genesis-hero.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[72%_42%] opacity-65 sm:opacity-80 lg:object-[64%_45%]"
+          />
+          {/* Left-to-Right Editorial Contrast Scrim for Crisp Typography */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#05070E] via-[#05070E]/85 to-[#05070E]/20" />
+          {/* Top & Bottom Edge Feathering into Document Ground */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#05070E]/75 via-transparent to-[#05070E]" />
+          {/* Subtle Warm Amber Focal Diffusion Behind the Newborn Star */}
+          <div
+            className="absolute inset-0 opacity-50"
+            style={{
+              background:
+                "radial-gradient(ellipse 46% 54% at 74% 46%, rgba(168, 85, 247, 0.16) 0%, rgba(56, 189, 248, 0.08) 45%, transparent 72%)",
+            }}
+          />
+        </div>
 
-      {/* Primary Two-Column Editorial Canvas */}
-      <div className="mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
-        <div className="lg:col-span-7 space-y-6 sm:space-y-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#9CA3B8]">
-            {SITE_INFO.institution} {"·"} Annual Technical Festival
-          </p>
+        {/* Fine Architectural Frame Accent Aligned to Starfield (Desktop) */}
+        <div className="hidden lg:block absolute right-[12%] top-[18%] h-[340px] w-[340px] rounded-full border border-white/[0.08]" />
+        <div className="hidden lg:block absolute right-[calc(12%+36px)] top-[calc(18%+36px)] h-[268px] w-[268px] rounded-full border border-dashed border-white/[0.07]" />
+      </div>
 
-          <div className="space-y-3">
-            <h1
-              id="editorial-hero-title"
-              className="font-display text-5xl font-bold tracking-[-0.03em] leading-[0.94] text-[#F5F4F0] sm:text-7xl lg:text-[5.25rem]"
-            >
-              {SITE_INFO.name}
-            </h1>
-            <p className="font-display text-xl font-medium tracking-[0.14em] uppercase text-[#C4B5FD] sm:text-2xl">
-              {SITE_INFO.theme}
-            </p>
+      {/* Main Content Grid Aligned to Global 7xl Master Grid */}
+      <div className="mx-auto my-auto w-full max-w-7xl px-4 pt-12 pb-8 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
+        <div className="max-w-3xl space-y-7 sm:space-y-9">
+          {/* Institutional Masthead Lockup */}
+          <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#080B16]/75 px-3.5 py-1.5 backdrop-blur-md sm:gap-3 sm:px-4">
+            <span
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F97316]"
+              aria-hidden="true"
+            />
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#CBD5E1] sm:text-[11px] sm:tracking-[0.24em]">
+              {SITE_INFO.institution} {"·"} Technical Festival {"·"} Edition IV
+            </span>
           </div>
 
-          <p className="max-w-xl text-base leading-relaxed text-[#A8B0C2] sm:text-lg">
+          {/* Monumental Display Lockup */}
+          <div className="space-y-4">
+            <h1
+              id="editorial-hero-title"
+              className="font-display text-[3.25rem] font-bold tracking-[-0.04em] leading-[0.92] text-[#F5F6FA] sm:text-7xl lg:text-[6.25rem]"
+            >
+              AKRITI{" "}
+              <span className="font-light tracking-[-0.02em] text-[#93C5FD]/90">
+                4.0
+              </span>
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="h-px w-10 bg-gradient-to-r from-[#F97316] to-[#A855F7]" aria-hidden="true" />
+              <p className="font-display text-lg font-medium uppercase tracking-[0.28em] text-[#DDD6FE] sm:text-xl lg:text-2xl">
+                {SITE_INFO.theme}
+              </p>
+            </div>
+          </div>
+
+          {/* Editorial Thesis Copy */}
+          <p className="max-w-xl text-base leading-relaxed text-[#B4C0D3] sm:text-lg sm:leading-relaxed">
             {SITE_INFO.subtitle}
           </p>
 
-          <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:items-center sm:gap-5">
+          {/* Focused Primary & Secondary Actions */}
+          <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:items-center sm:gap-4">
             <Link
               href="/events"
               onClick={handleExploreWarp}
-              className="focus-ring-nebula inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#F5F4F0] px-7 py-3 text-sm font-semibold text-[#06070B] transition-colors hover:bg-white"
+              className="focus-ring-nebula inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#F5F6FA] px-7 py-3 text-sm font-semibold text-[#05070E] shadow-[0_8px_32px_rgba(245,246,250,0.12)] transition-all hover:bg-white"
             >
               <span>Explore Events</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -85,83 +125,69 @@ export function EditorialHero() {
 
             <a
               href="#home-about"
-              className="focus-ring-nebula inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-2.5 text-sm font-medium text-[#E2E4EB] transition-colors hover:border-white/35 hover:text-white"
+              className="focus-ring-nebula inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-[#080B16]/60 px-6 py-3 text-sm font-medium text-[#E2E8F0] backdrop-blur-md transition-colors hover:border-white/35 hover:text-white"
             >
-              <span>About the Festival</span>
+              <span>Discover {SITE_INFO.name}</span>
             </a>
           </div>
         </div>
-
-        {/* Single Restrained Focal Artwork Frame */}
-        <div className="lg:col-span-5">
-          <figure className="group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0A0C14]">
-            <div className="relative aspect-[4/3] w-full overflow-hidden">
-              <Image
-                src="/images/nebula-genesis-hero.jpg"
-                alt={`${SITE_INFO.name} — ${SITE_INFO.theme} newborn star editorial artwork`}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 42vw"
-                className="object-cover object-[58%_45%] transition-transform duration-1000 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06070B]/75 via-transparent to-transparent"
-              />
-            </div>
-            <figcaption className="flex items-center justify-between border-t border-white/[0.08] px-4 py-3 font-mono text-[10px] tracking-[0.18em] uppercase text-[#9CA3B8]">
-              <span>{SITE_INFO.theme}</span>
-              <span>{SITE_INFO.institution}</span>
-            </figcaption>
-          </figure>
-        </div>
       </div>
 
-      {/* Bottom Hairline Metadata Strip */}
-      <div className="mx-auto mt-12 flex w-full max-w-6xl flex-col gap-5 border-t border-white/[0.08] pt-6 sm:mt-16 sm:flex-row sm:items-center sm:justify-between">
-        <dl className="grid grid-cols-3 gap-6 sm:flex sm:items-center sm:gap-12">
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7D859C]">
-              Host
-            </dt>
-            <dd className="mt-1 text-xs font-medium text-[#E2E4EB] sm:text-sm">
-              {SITE_INFO.institution}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7D859C]">
-              Schedule
-            </dt>
-            <dd className="mt-1 font-mono text-xs text-[#E2E4EB] sm:text-sm">
-              {SITE_INFO.datesLabel}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7D859C]">
-              Events
-            </dt>
-            <dd className="mt-1 text-xs font-medium text-[#E2E4EB] sm:text-sm">
-              8 Confirmed
-            </dd>
-          </div>
-        </dl>
+      {/* Anchored Institutional Summary Ledger */}
+      <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 sm:pb-10 lg:px-8">
+        <div className="flex flex-col gap-5 border-t border-white/[0.1] pt-6 lg:flex-row lg:items-center lg:justify-between">
+          <dl className="grid grid-cols-2 gap-y-4 gap-x-6 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-white/[0.08]">
+            <div className="sm:pr-8">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7E8FA6]">
+                Institution
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-[#F5F6FA]">
+                {SITE_INFO.institution}
+              </dd>
+            </div>
+            <div className="sm:px-8">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7E8FA6]">
+                Theme
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-[#DDD6FE]">
+                {SITE_INFO.theme}
+              </dd>
+            </div>
+            <div className="sm:px-8">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7E8FA6]">
+                Schedule
+              </dt>
+              <dd className="mt-1 font-mono text-xs text-[#E2E8F0] sm:text-sm">
+                {SITE_INFO.datesLabel}
+              </dd>
+            </div>
+            <div className="sm:pl-8">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7E8FA6]">
+                Line-Up
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-[#F5F6FA]">
+                8 Confirmed Events
+              </dd>
+            </div>
+          </dl>
 
-        <div className="flex items-center justify-between gap-6 sm:justify-end">
-          <button
-            type="button"
-            onClick={handleReplayIntro}
-            className="focus-ring-nebula min-h-11 font-mono text-[11px] uppercase tracking-[0.16em] text-[#7D859C] transition-colors hover:text-[#F5F4F0] motion-reduce:hidden cursor-pointer"
-          >
-            Replay Intro
-          </button>
+          <div className="flex items-center justify-between gap-6 border-t border-white/[0.06] pt-4 lg:border-t-0 lg:pt-0">
+            <button
+              type="button"
+              onClick={handleReplayIntro}
+              className="focus-ring-nebula min-h-11 font-mono text-[11px] uppercase tracking-[0.16em] text-[#7E8FA6] transition-colors hover:text-[#F5F6FA] motion-reduce:hidden cursor-pointer"
+            >
+              Replay Intro
+            </button>
 
-          <a
-            href="#home-events"
-            className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#A8B0C2] transition-colors hover:text-[#F5F4F0]"
-          >
-            <span>Scroll to Index</span>
-            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+            <a
+              href="#home-events"
+              className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#A1B0C8] transition-colors hover:text-[#F5F6FA]"
+            >
+              <span>Browse Events</span>
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </section>

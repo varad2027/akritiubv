@@ -4,14 +4,16 @@ import type { MouseEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
+import { ConceptArtworkPlate } from "@/components/gallery/ConceptArtworkPlate";
 import { Reveal, SectionReveal } from "@/components/motion/CosmicReveal";
 import { GALLERY_CONFIG } from "@/data/gallery";
 import { WORKSHOPS_CONFIG } from "@/data/workshops";
 
 /**
  * Editorial Experiences Section (`#home-experiences`).
- * Presents confirmed Workshops and Visual Archive pillars cleanly using
- * verified pending status without speculative schedules or placeholders.
+ * Couples custom architectural vector plates (`ConceptArtworkPlate`) with
+ * curated Workshops and Visual Archive disclosures so the section feels complete
+ * while remaining strictly honest about pending schedule details.
  */
 export function EditorialExperiences() {
   const { navigateWithWarp } = usePageTransition();
@@ -38,90 +40,119 @@ export function EditorialExperiences() {
     <section
       id="home-experiences"
       aria-labelledby="editorial-experiences-heading"
-      className="section-anchor relative z-10 border-t border-white/[0.08] bg-[#06070B] px-5 py-20 sm:px-8 sm:py-28 lg:px-12"
+      className="section-anchor relative z-10 border-t border-white/[0.08] bg-gradient-to-b from-[#080B14] to-[#060911] px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28"
     >
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-        <Reveal className="lg:col-span-5">
-          <div className="space-y-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#C4B5FD]">
-              02 — Experiences
-            </p>
-            <h2
-              id="editorial-experiences-heading"
-              className="font-display text-3xl font-bold tracking-tight text-[#F5F4F0] sm:text-4xl"
-            >
-              Workshops & Visual Archive
-            </h2>
-            <p className="text-sm leading-relaxed text-[#9CA3B8] sm:text-base">
-              {WORKSHOPS_CONFIG.subheading} Official hands-on sessions and curated festival photography are released alongside the festival schedule.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/experiences"
-                onClick={(e) => handleWarpClick("/experiences", "#22D3EE", e)}
-                className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-[#E2E4EB] transition-colors hover:border-white/35 hover:text-white"
+      <div className="mx-auto max-w-7xl">
+        <Reveal>
+          <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl space-y-3">
+              <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-[#C4B5FD]">
+                <span>02 / 05</span>
+                <span className="h-px w-6 bg-[#C4B5FD]/40" aria-hidden="true" />
+                <span>Experiences</span>
+              </div>
+              <h2
+                id="editorial-experiences-heading"
+                className="font-display text-3xl font-bold tracking-[-0.025em] text-[#F5F6FA] sm:text-4xl lg:text-[2.75rem]"
               >
-                <span>Open Experiences</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+                Workshops & Visual Archive
+              </h2>
+              <p className="text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
+                {WORKSHOPS_CONFIG.subheading} Hands-on masterclasses and verified festival documentation for AKRITI 4.0 at ICT MARJ.
+              </p>
             </div>
+
+            <Link
+              href="/experiences"
+              onClick={(e) => handleWarpClick("/experiences", "#22D3EE", e)}
+              className="focus-ring-nebula inline-flex min-h-11 items-center gap-2.5 self-start rounded-full border border-white/15 bg-[#0A0E1C] px-5 py-2.5 text-sm font-medium text-[#E2E8F0] transition-colors hover:border-white/35 hover:text-white lg:self-auto"
+            >
+              <span>Open Experiences</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </Reveal>
 
-        <SectionReveal className="lg:col-span-7">
-          <div className="divide-y divide-white/[0.09] border-t border-b border-white/[0.09]">
-            <article className="py-8">
-              <div className="flex items-center justify-between gap-4 mb-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7D859C]">
-                  Workshops
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9CA3B8]">
-                  Pending Release
+        <SectionReveal>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+            {/* Workshops Visual Plate Card */}
+            <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0A0E19]/90 transition-colors hover:border-white/25">
+              <div className="relative h-48 w-full overflow-hidden border-b border-white/[0.08] sm:h-56">
+                <ConceptArtworkPlate
+                  variant="spectrograph"
+                  className="transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+                />
+                <span className="absolute left-5 top-4 rounded-full border border-white/15 bg-[#05070E]/80 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#38BDF8] backdrop-blur-md">
+                  Workshops // Knowledge Portals
                 </span>
               </div>
-              <h3 className="font-display text-xl font-semibold text-[#F5F4F0] sm:text-2xl">
-                {WORKSHOPS_CONFIG.pendingTitle}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#A8B0C2] sm:text-base">
-                {WORKSHOPS_CONFIG.pendingMessage}
-              </p>
-              <Link
-                href="/experiences#workshops"
-                onClick={(e) =>
-                  handleWarpClick("/experiences#workshops", "#22D3EE", e)
-                }
-                className="focus-ring-nebula mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#38BDF8] transition-colors hover:text-white"
-              >
-                <span>View Workshops Section</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+
+              <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
+                <div>
+                  <h3 className="font-display text-2xl font-semibold text-[#F5F6FA]">
+                    {WORKSHOPS_CONFIG.pendingTitle}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
+                    {WORKSHOPS_CONFIG.pendingMessage}
+                  </p>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between border-t border-white/[0.08] pt-4">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7E8FA6]">
+                    Schedule TBA
+                  </span>
+                  <Link
+                    href="/experiences#workshops"
+                    onClick={(e) =>
+                      handleWarpClick("/experiences#workshops", "#22D3EE", e)
+                    }
+                    className="focus-ring-nebula inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#38BDF8] transition-colors hover:text-white"
+                  >
+                    <span>Inspect Research Chamber</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
             </article>
 
-            <article className="py-8">
-              <div className="flex items-center justify-between gap-4 mb-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7D859C]">
-                  Gallery
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9CA3B8]">
-                  In Preparation
+            {/* Gallery Visual Plate Card */}
+            <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0A0E19]/90 transition-colors hover:border-white/25">
+              <div className="relative h-48 w-full overflow-hidden border-b border-white/[0.08] sm:h-56">
+                <ConceptArtworkPlate
+                  variant="interferometer"
+                  className="transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+                />
+                <span className="absolute left-5 top-4 rounded-full border border-white/15 bg-[#05070E]/80 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#DDD6FE] backdrop-blur-md">
+                  Visual Archive // Concept Plate
                 </span>
               </div>
-              <h3 className="font-display text-xl font-semibold text-[#F5F4F0] sm:text-2xl">
-                {GALLERY_CONFIG.pendingTitle}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#A8B0C2] sm:text-base">
-                {GALLERY_CONFIG.pendingMessage}
-              </p>
-              <Link
-                href="/experiences#gallery"
-                onClick={(e) =>
-                  handleWarpClick("/experiences#gallery", "#C4B5FD", e)
-                }
-                className="focus-ring-nebula mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#C4B5FD] transition-colors hover:text-white"
-              >
-                <span>Inspect Visual Archive</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+
+              <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
+                <div>
+                  <h3 className="font-display text-2xl font-semibold text-[#F5F6FA]">
+                    {GALLERY_CONFIG.pendingTitle}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
+                    {GALLERY_CONFIG.pendingMessage}
+                  </p>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between border-t border-white/[0.08] pt-4">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7E8FA6]">
+                    Photography Pending
+                  </span>
+                  <Link
+                    href="/experiences#gallery"
+                    onClick={(e) =>
+                      handleWarpClick("/experiences#gallery", "#C4B5FD", e)
+                    }
+                    className="focus-ring-nebula inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#DDD6FE] transition-colors hover:text-white"
+                  >
+                    <span>Explore Visual Archive</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
             </article>
           </div>
         </SectionReveal>
