@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Compass, Lock, Orbit, Search, Sparkles, X } from "lucide-react";
-import { DISCOVERY_CATALOG, useUniverse } from "@/components/cosmic/UniverseContext";
+import { ArrowRight, Lock, Orbit, Search, X } from "lucide-react";
 import { COSMIC_EASE } from "@/lib/motion";
 import {
   COSMIC_DESTINATIONS,
@@ -17,9 +16,6 @@ import { cn } from "@/lib/utils";
 interface MobileNavProps {
   isOpen: boolean;
   pathname: string;
-  exploredCount: number;
-  totalEventsCount: number;
-  secretsCount: number;
   returnFocusRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onOpenExploreHub: () => void;
@@ -37,32 +33,22 @@ function isRouteActive(pathname: string, href: string): boolean {
 }
 
 /**
- * Responsive slide-over mobile navigation drawer with direct access to all 5 primary
- * destinations, dedicated Explore Universe hub trigger, discovery telemetry, and scroll lock.
+ * Clean slide-over mobile navigation drawer placing the 5 primary destinations first,
+ * followed by Explore Universe, Quick Search, and honest Register unavailable status.
  */
 export function MobileNav({
   isOpen,
   pathname,
-  exploredCount,
-  totalEventsCount,
-  secretsCount,
   returnFocusRef,
   onClose,
   onOpenExploreHub,
 }: MobileNavProps) {
   const [showUnavailableNote, setShowUnavailableNote] = useState(false);
-  const [showDiscoveryLog, setShowDiscoveryLog] = useState(false);
-  const { discoveredSecrets, environmentLabel } = useUniverse();
 
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const unlockScrollRef = useRef<(() => void) | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const prevOpenRef = useRef(false);
-
-  const activeDestIdx = Math.max(
-    1,
-    COSMIC_DESTINATIONS.findIndex((item) => isRouteActive(pathname, item.href)) + 1,
-  );
 
   useEffect(() => {
     if (!isOpen) {
@@ -139,7 +125,7 @@ export function MobileNav({
             aria-hidden="true"
           />
 
-          {/* Dimensional Drawer Panel */}
+          {/* Navigation Drawer Panel */}
           <motion.aside
             initial={{ x: "100%", opacity: 0.72 }}
             animate={{ x: 0, opacity: 1 }}
@@ -172,97 +158,11 @@ export function MobileNav({
               </button>
             </div>
 
-            {/* Dedicated Explore Universe Hub & Command Search */}
-            <div className="relative z-10 mt-4 space-y-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  unlockScrollRef.current?.();
-                  onOpenExploreHub();
-                }}
-                className="focus-ring-nebula flex min-h-12 w-full items-center justify-between rounded-xl border border-[var(--border-nebula)]/65 bg-gradient-to-r from-[var(--accent-purple)]/24 via-[var(--accent-violet)]/16 to-[var(--accent-blue)]/20 px-4 py-3 text-left transition-all hover:brightness-110 active:scale-[0.99]"
-              >
-                <span className="flex items-center gap-2.5">
-                  <Orbit className="h-4 w-4 text-[var(--accent-blue)]" aria-hidden="true" />
-                  <span>
-                    <span className="block font-display text-sm font-bold text-white">
-                      Explore Universe
-                    </span>
-                    <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent-blue)]">
-                      Interactive Star Map
-                    </span>
-                  </span>
-                </span>
-                <ArrowRight className="h-4 w-4 text-white" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  unlockScrollRef.current?.();
-                  onClose();
-                  window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT));
-                }}
-                className="focus-ring-nebula flex min-h-11 w-full items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/80 px-3.5 py-2 text-left text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-blue)]/55 hover:text-white"
-              >
-                <span className="flex items-center gap-2">
-                  <Search className="h-3.5 w-3.5 text-[var(--accent-blue)]" aria-hidden="true" />
-                  <span>Search Destinations & Events</span>
-                </span>
-                <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                  Quick Nav
-                </span>
-              </button>
-            </div>
-
-            {/* Sector Telemetry Toggle */}
-            <button
-              type="button"
-              onClick={() => setShowDiscoveryLog((prev) => !prev)}
-              aria-expanded={showDiscoveryLog}
-              className="focus-ring-nebula relative z-10 mt-3 flex min-h-11 w-full items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/75 px-3 py-2 text-left font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-blue)]/50"
-            >
-              <span>
-                Sector 0{activeDestIdx}/0{COSMIC_DESTINATIONS.length} · {environmentLabel}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[var(--accent-blue)]">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
-                {exploredCount}/{totalEventsCount}
-                {secretsCount > 0 ? ` · +${secretsCount}` : ""}
-              </span>
-            </button>
-
-            {showDiscoveryLog && (
-              <div className="relative z-10 mt-2 max-h-40 space-y-1.5 overflow-y-auto rounded-lg border border-[var(--border-nebula)]/45 bg-[#05070E]/92 p-2.5">
-                {DISCOVERY_CATALOG.map((entry) => {
-                  const unlocked = discoveredSecrets.includes(entry.id);
-                  return (
-                    <div
-                      key={entry.id}
-                      className="rounded border border-white/[0.05] bg-white/[0.02] px-2.5 py-1.5"
-                    >
-                      <p
-                        className="font-mono text-[10px] font-semibold uppercase tracking-wider"
-                        style={{
-                          color: unlocked ? entry.accentColor : "var(--text-secondary)",
-                        }}
-                      >
-                        {unlocked ? entry.title : `Locked · Tier ${entry.tier}`}
-                      </p>
-                      <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)]">
-                        {unlocked ? entry.unlockedDetail : `Clue: ${entry.clue}`}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
             {/* 5 Primary Destination Links */}
             <nav
               data-modal-scroll="true"
               aria-label="Mobile destination navigation"
-              className="relative z-10 mt-4 flex-1 overflow-y-auto overscroll-contain"
+              className="relative z-10 mt-5 flex-1 overflow-y-auto overscroll-contain"
             >
               <ul className="space-y-1.5">
                 {COSMIC_DESTINATIONS.map((dest, index) => {
@@ -317,40 +217,62 @@ export function MobileNav({
               </ul>
             </nav>
 
-            <div className="mt-4 space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
-              <Link
-                href="/events#constellation"
+            {/* Clean Footer Utilities */}
+            <div className="relative z-10 mt-4 space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  unlockScrollRef.current?.();
+                  onOpenExploreHub();
+                }}
+                className="focus-ring-nebula flex min-h-11 w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#0B1122] px-4 py-2.5 text-left transition-colors hover:border-[var(--accent-blue)]/60"
+              >
+                <span className="flex items-center gap-2 text-sm font-medium text-white">
+                  <Orbit className="h-4 w-4 text-[var(--accent-blue)]" aria-hidden="true" />
+                  <span>Explore Universe</span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
                 onClick={() => {
                   unlockScrollRef.current?.();
                   onClose();
+                  window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT));
                 }}
-                className="focus-ring-nebula inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-[var(--accent-blue)]/40 bg-[var(--accent-blue)]/10 px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-blue)]/20"
+                className="focus-ring-nebula flex min-h-11 w-full items-center justify-between rounded-xl border border-white/[0.08] bg-[#05070E]/75 px-4 py-2 text-left text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-blue)]/45 hover:text-white"
               >
-                <Compass className="h-4 w-4 text-[var(--accent-blue)]" aria-hidden="true" />
-                <span>Events Constellation</span>
-              </Link>
+                <span className="flex items-center gap-2">
+                  <Search className="h-3.5 w-3.5 text-[var(--accent-blue)]" aria-hidden="true" />
+                  <span>Quick Search</span>
+                </span>
+                <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                  Ctrl+K
+                </span>
+              </button>
 
               <button
                 type="button"
                 onClick={() => setShowUnavailableNote((prev) => !prev)}
                 aria-expanded={showUnavailableNote}
-                className="focus-ring-nebula inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-[var(--accent-orange)]/45 bg-[var(--accent-orange)]/10 px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-orange)]/18"
+                className="focus-ring-nebula inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-orange)]/35 bg-[var(--accent-orange)]/10 px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-orange)]/18"
               >
-                <Lock className="h-4 w-4 text-[var(--accent-orange)]" aria-hidden="true" />
-                <span>Register (Unavailable)</span>
+                <Lock className="h-3.5 w-3.5 text-[var(--accent-orange)]" aria-hidden="true" />
+                <span>Register (Soon)</span>
               </button>
 
               {showUnavailableNote && (
                 <p
                   role="status"
                   aria-live="polite"
-                  className="rounded-md border border-[var(--accent-orange)]/30 bg-[var(--accent-orange)]/10 px-3 py-2 font-mono text-[11px] leading-relaxed text-[var(--text-primary)]"
+                  className="rounded-lg border border-[var(--accent-orange)]/30 bg-[var(--accent-orange)]/10 px-3 py-2 font-mono text-[11px] leading-relaxed text-[var(--text-primary)]"
                 >
                   {SITE_INFO.registrationNotice}
                 </p>
               )}
 
-              <p className="pt-1 font-mono text-[11px] text-[var(--text-muted)]">
+              <p className="pt-1 font-mono text-[10.5px] text-[var(--text-muted)]">
                 {SITE_INFO.institution} {"//"} {SITE_INFO.datesLabel}
               </p>
             </div>

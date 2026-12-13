@@ -342,6 +342,145 @@ html[data-intro="active"] #intro-curtain {
   animation: ambient-luminosity 18s ease-in-out infinite;
 }
 
+/* Organic newborn-star breathing, evolved energy waves & subtle particle currents */
+@keyframes star-photosphere-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+
+@keyframes star-volumetric-wave {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.48;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+
+@keyframes star-stream-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.18;
+  }
+  45% {
+    transform: translate3d(14px, -18px, 0) scale(1.15);
+    opacity: 0.88;
+  }
+}
+
+@keyframes star-stream-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate3d(-16px, -12px, 0) scale(1.12);
+    opacity: 0.82;
+  }
+}
+
+@keyframes star-pulse-burst {
+  0% {
+    transform: scale(0.32);
+    opacity: 0.85;
+  }
+  55% {
+    opacity: 0.36;
+  }
+  100% {
+    transform: scale(2.25);
+    opacity: 0;
+  }
+}
+
+.animate-star-breathe {
+  animation: star-photosphere-breathe 6.4s ease-in-out infinite;
+}
+
+.animate-star-wave-a {
+  animation: star-volumetric-wave 8.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-star-wave-b {
+  animation: star-volumetric-wave 11.4s cubic-bezier(0.22, 1, 0.36, 1) 4.2s infinite;
+}
+
+.animate-star-stream-a {
+  animation: star-stream-drift-a 9.5s ease-in-out infinite;
+}
+
+.animate-star-stream-b {
+  animation: star-stream-drift-b 11.8s ease-in-out infinite;
+}
+
+.animate-star-pulse-burst {
+  animation: star-pulse-burst 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Mission Genesis Spacecraft Ignition, Exhaust Plume & Cryo Vent Animations */
+@keyframes cryo-vent-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate3d(-44px, -28px, 0) scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes plume-flicker {
+  0%,
+  100% {
+    transform: scaleY(0.94) scaleX(0.97);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scaleY(1.08) scaleX(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes orbital-craft-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-14deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(-12deg);
+  }
+}
+
+.animate-cryo-vent {
+  animation: cryo-vent-drift 4.2s ease-out infinite;
+}
+
+.animate-plume-flicker {
+  animation: plume-flicker 0.14s ease-in-out infinite;
+  transform-origin: center top;
+}
+
+.animate-orbital-craft {
+  animation: orbital-craft-float 7.5s ease-in-out infinite;
+}
+
 /* Restrained cosmic card hover glow & stardust glint (transform/opacity only) */
 .nebula-card-tilt {
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background-color 200ms ease;
@@ -411,6 +550,15 @@ section[data-cosmic-arrived="true"] h2 {
   .animate-orbital-spin-reverse,
   .animate-corona-wave-a,
   .animate-corona-wave-b,
+  .animate-star-breathe,
+  .animate-star-wave-a,
+  .animate-star-wave-b,
+  .animate-star-stream-a,
+  .animate-star-stream-b,
+  .animate-star-pulse-burst,
+  .animate-cryo-vent,
+  .animate-plume-flicker,
+  .animate-orbital-craft,
   .animate-filament-flow,
   .akriti-title-sheen,
   .akriti-spectrum-flow,

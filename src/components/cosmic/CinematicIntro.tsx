@@ -483,59 +483,11 @@ export function CinematicIntro() {
     }
   }, []);
 
-  // First-visit check strictly on `/`, bypassing auto-intro when entering on a deep section hash
+  // Homepage 7.0 leads directly with the interactive Mission Genesis Launchpad rather than blocking first paint behind a curtain;
+  // CinematicIntro remains cleanly replayable when invoked explicitly via REPLAY_INTRO_EVENT.
   useEffect(() => {
-    if (pathname !== "/") {
-      document.documentElement.removeAttribute("data-intro");
-      return;
-    }
-
-    const hash = window.location.hash;
-    const hasDeepSectionHash = hash.length > 1 && hash !== "#hero";
-    if (hasDeepSectionHash) {
-      document.documentElement.removeAttribute("data-intro");
-      return;
-    }
-
-    const reduced =
-      shouldReduceMotion ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    let alreadySeen = false;
-    try {
-      alreadySeen = window.sessionStorage.getItem(INTRO_STORAGE_KEY) === "1";
-    } catch {
-      alreadySeen = false;
-    }
-
-    if (reduced) {
-      document.documentElement.removeAttribute("data-intro");
-      if (!alreadySeen) {
-        const frame = window.requestAnimationFrame(() => {
-          setReducedModeRun(true);
-          setTitleRevealed(true);
-          setHandoffClosing(false);
-          setIntroRunKey((k) => k + 1);
-          setVisible(true);
-        });
-        return () => window.cancelAnimationFrame(frame);
-      }
-      return;
-    }
-
-    if (!alreadySeen) {
-      const openFrame = window.requestAnimationFrame(() => {
-        setReducedModeRun(false);
-        setTitleRevealed(false);
-        setHandoffClosing(false);
-        setIntroRunKey((k) => k + 1);
-        setVisible(true);
-      });
-      return () => window.cancelAnimationFrame(openFrame);
-    }
-
     document.documentElement.removeAttribute("data-intro");
-  }, [pathname, shouldReduceMotion]);
+  }, [pathname]);
 
   // Listen for Replay Intro trigger
   useEffect(() => {

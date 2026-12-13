@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
-import Script from "next/script";
 import { CinematicIntro } from "@/components/cosmic/CinematicIntro";
 import { CosmicBackdrop } from "@/components/cosmic/CosmicBackdrop";
 import { CosmicLaserCursor } from "@/components/cosmic/CosmicLaserCursor";
@@ -13,7 +12,6 @@ import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { SkipToContent } from "@/components/layout/SkipToContent";
 import { MotionProvider } from "@/components/motion/MotionProvider";
-import { INTRO_STORAGE_KEY } from "@/lib/motion";
 import { SITE_INFO } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
@@ -47,7 +45,7 @@ export const metadata: Metadata = {
     "AKRITI 4.0",
     "ICT MARJ",
     "Nebula Genesis",
-    "Stellar Birth",
+    "Mission Genesis",
     "Technical Festival",
     "Engineering",
     "Innovation",
@@ -74,8 +72,6 @@ export const metadata: Metadata = {
   },
 };
 
-const INTRO_PREPAINT_SCRIPT = `(function(){try{var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;var h=window.location.hash;var deep=Boolean(h&&h.length>1&&h!=='#hero');if(!r&&!deep&&window.location.pathname==='/'&&!window.sessionStorage.getItem('${INTRO_STORAGE_KEY}')){document.documentElement.setAttribute('data-intro','active');}}catch(e){}})();`;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -84,14 +80,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="relative flex min-h-full flex-col bg-[var(--bg-void)] text-[var(--text-primary)] selection:bg-[var(--accent-purple)]/40 selection:text-white">
-        <Script id="akriti-intro-guard" strategy="beforeInteractive">
-          {INTRO_PREPAINT_SCRIPT}
-        </Script>
-        <div
-          id="intro-curtain"
-          aria-hidden="true"
-          className="fixed inset-0 z-[49] bg-[#03040A]"
-        />
         <MotionProvider>
           <UniverseProvider>
             <PageTransitionProvider>

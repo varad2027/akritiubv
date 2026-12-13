@@ -15,7 +15,11 @@ import {
 import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
 import { useUniverse } from "@/components/cosmic/UniverseContext";
 import { CONFIRMED_EVENTS } from "@/data/events";
-import { COSMIC_EASE, REPLAY_INTRO_EVENT } from "@/lib/motion";
+import {
+  COSMIC_EASE,
+  REPLAY_INTRO_EVENT,
+  REPLAY_LAUNCH_EVENT,
+} from "@/lib/motion";
 import {
   COMMAND_SECTION_ITEMS,
   COSMIC_DESTINATIONS,
@@ -120,6 +124,24 @@ export function CosmicCommandModal({
         },
       },
       {
+        id: "act-launch-replay",
+        title: "Replay Mission Genesis Launch",
+        subtitle: "Return to Launchpad and ignite AKRITI-IV thrusters",
+        group: "Cosmic Action",
+        accentColor: "#38BDF8",
+        keywords: "replay launch spacecraft rocket ignition pad",
+        action: () => {
+          if (window.location.pathname !== "/") {
+            navigateWithWarp("/");
+            window.setTimeout(() => {
+              window.dispatchEvent(new Event(REPLAY_LAUNCH_EVENT));
+            }, 350);
+          } else {
+            window.dispatchEvent(new Event(REPLAY_LAUNCH_EVENT));
+          }
+        },
+      },
+      {
         id: "act-replay",
         title: "Replay Supernova Introduction",
         subtitle: "Re-experience the 5-phase Supernova Ignition on Home",
@@ -176,12 +198,12 @@ export function CosmicCommandModal({
       });
     }
 
-    return [...destItems, ...eventItems, ...sectionItems, ...actionItems];
+    return [...destItems, ...actionItems, ...eventItems, ...sectionItems];
   }, [emitCosmicPulse, navigateWithWarp, query, recordSecretDiscovery, triggerSpecialTransition]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allItems.slice(0, 14);
+    if (!q) return allItems.slice(0, 16);
     return allItems.filter(
       (item) =>
         item.title.toLowerCase().includes(q) ||

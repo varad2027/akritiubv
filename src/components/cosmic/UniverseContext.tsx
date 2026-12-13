@@ -49,6 +49,9 @@ export type CosmicSecretId =
   | "void-comet-intercept"
   | "harmonic-triad-lock"
   | "wormhole-shortcut-conduit"
+  | "pad-astronaut-spotted"
+  | "genesis-core-signal"
+  | "architects-apex-lock"
   | "celestial-alignment"
   | "genesis-reveal";
 
@@ -255,6 +258,33 @@ export const DISCOVERY_CATALOG: readonly DiscoveryCatalogEntry[] = [
     accentColor: "#FB923C",
   },
   {
+    id: "pad-astronaut-spotted",
+    tier: 2,
+    tierLabel: "Launchpad Signal",
+    title: "EVA Specialist Located",
+    clue: "Inspect the Launch Pad orbital catwalk for a tiny astronaut silhouette.",
+    unlockedDetail: "Gantry EVA specialist acknowledged mission telemetry before liftoff.",
+    accentColor: "#38BDF8",
+  },
+  {
+    id: "genesis-core-signal",
+    tier: 2,
+    tierLabel: "Genesis Anomaly",
+    title: "Deep-Space Beacon Decoded",
+    clue: "Locate the hidden anomalous pulsar orbiting the Genesis Crest.",
+    unlockedDetail: "Subspace origin pulse confirmed across ICT MARJ Sector 03.",
+    accentColor: "#F97316",
+  },
+  {
+    id: "architects-apex-lock",
+    tier: 2,
+    tierLabel: "Constellation Seal",
+    title: "Architects Outer Lattice",
+    clue: "Ignite the hidden outer horizon diamond marker on the Architects Constellation.",
+    unlockedDetail: "Outer horizon vertices synchronized across the organizing command lattice.",
+    accentColor: "#E879F9",
+  },
+  {
     id: "genesis-reveal",
     tier: 4,
     tierLabel: "Genesis Finale",
@@ -304,6 +334,7 @@ interface UniverseContextValue {
     title: string,
     detail: string,
     accentColor?: string,
+    options?: { silent?: boolean },
   ) => void;
   emitCosmicPulse: (detail: CosmicPulseEventDetail) => void;
   setGravityWell: (well: GravityWellEventDetail | null) => void;
@@ -652,17 +683,20 @@ export function UniverseProvider({ children }: { children: ReactNode }) {
       title: string,
       detail: string,
       accentColor = "#38BDF8",
+      options?: { silent?: boolean },
     ) => {
       reportInteraction(2200);
       if (!announcedSecretsRef.current.has(secretId)) {
         announcedSecretsRef.current.add(secretId);
-        const entry = DISCOVERY_CATALOG.find((e) => e.id === secretId);
-        showBanner(
-          title,
-          detail,
-          accentColor,
-          entry ? `Tier ${entry.tier} · ${entry.tierLabel}` : undefined,
-        );
+        if (!options?.silent) {
+          const entry = DISCOVERY_CATALOG.find((e) => e.id === secretId);
+          showBanner(
+            title,
+            detail,
+            accentColor,
+            entry ? `Tier ${entry.tier} · ${entry.tierLabel}` : undefined,
+          );
+        }
       }
       setState((prev) => {
         const base = prev.discoveredSecrets.includes(secretId)

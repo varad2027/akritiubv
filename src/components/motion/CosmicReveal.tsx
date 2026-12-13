@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import {
   motion,
   useInView,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
@@ -17,6 +16,28 @@ import {
 } from "@/lib/motion";
 
 /**
+ * Hydration-safe reduced-motion hook: always returns `false` during SSR and the
+ * initial hydration pass (preventing React #418 mismatches), then syncs with
+ * `(prefers-reduced-motion: reduce)` immediately after mount.
+ */
+export function useSafeReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const frame = window.requestAnimationFrame(() => setReduced(mq.matches));
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      mq.removeEventListener("change", onChange);
+    };
+  }, []);
+
+  return reduced;
+}
+
+/**
  * Tracks whether a motion element should display at full visibility.
  * Immediately reveals elements inside OR already above the viewport
  * (e.g. after browser Back/Forward scroll restoration or anchor jumps) so no
@@ -26,7 +47,7 @@ export function useRevealVisibility(
   ref: RefObject<HTMLElement | null>,
   inView = true,
 ): { shouldReduceMotion: boolean; isVisible: boolean } {
-  const shouldReduceMotion = Boolean(useReducedMotion());
+  const shouldReduceMotion = useSafeReducedMotion();
   const isInView = useInView(ref, { once: true, amount: 0.08 });
   const [hasEnteredOrPassed, setHasEnteredOrPassed] = useState(!inView);
 
@@ -214,7 +235,7 @@ export function ParallaxArtwork({
   offsetY = 18,
 }: ParallaxArtworkProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,

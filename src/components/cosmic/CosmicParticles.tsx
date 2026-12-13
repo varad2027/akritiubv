@@ -9,10 +9,12 @@ import {
   COSMIC_WARP_EVENT,
   GRAVITY_WELL_EVENT,
   INTRO_COMPLETE_EVENT,
+  LAUNCH_STREAK_EVENT,
   type CosmicEnvironmentEventDetail,
   type CosmicPulseEventDetail,
   type CosmicWarpEventDetail,
   type GravityWellEventDetail,
+  type LaunchStreakEventDetail,
   type RouteTransitionMode,
   type RouteTransitionPhase,
 } from "@/lib/motion";
@@ -306,6 +308,13 @@ export function CosmicParticles() {
     let constellationShiftMaxLife = 135;
     let constellationShiftRgb = "168, 85, 247";
 
+    let launchStreakActive = false;
+    let launchStreakIntensity = 0;
+    let targetLaunchStreakIntensity = 0;
+    let launchStreakPhase: LaunchStreakEventDetail["phase"] = "idle";
+    let launchOriginX = 0.64;
+    let launchOriginY = 0.72;
+
     const allowPointerParallax = () =>
       !prefersReducedMotion &&
       finePointerQuery.matches &&
@@ -386,6 +395,12 @@ export function CosmicParticles() {
         envLuminosity += (targetEnvLuminosity - envLuminosity) * 0.04;
         envDriftScalar += (targetEnvDriftScalar - envDriftScalar) * 0.04;
         envTwinkleScalar += (targetEnvTwinkleScalar - envTwinkleScalar) * 0.04;
+        launchStreakIntensity +=
+          (targetLaunchStreakIntensity - launchStreakIntensity) *
+          (launchStreakPhase === "liftoff" ? 0.14 : 0.1);
+        if (!launchStreakActive && launchStreakIntensity < 0.008) {
+          launchStreakIntensity = 0;
+        }
       }
 
       const wellX = gravityNormX * width;
@@ -399,8 +414,22 @@ export function CosmicParticles() {
 
         if (!staticMode) {
           const stepScale = dt * 0.06 * envDriftScalar;
+          let extraDy = 0;
+          if (launchStreakIntensity > 0.01 && launchStreakPhase === "liftoff") {
+            extraDy = dt * 0.42 * launchStreakIntensity * (0.4 + p.depth * 1.15);
+          } else if (launchStreakIntensity > 0.04 && launchStreakPhase === "charging") {
+            const ox = launchOriginX * width;
+            const oy = launchOriginY * height;
+            const dx = ox - p.x;
+            const dy = oy - p.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 28 && dist < 340) {
+              p.x = wrapCoordinate(p.x + (dx / dist) * 0.8 * launchStreakIntensity * p.depth, width);
+              p.y = wrapCoordinate(p.y + (dy / dist) * 0.65 * launchStreakIntensity * p.depth - launchStreakIntensity * 0.45, height);
+            }
+          }
           p.x = wrapCoordinate(p.x + p.vx * stepScale, width);
-          p.y = wrapCoordinate(p.y + p.vy * stepScale, height);
+          p.y = wrapCoordinate(p.y + p.vy * stepScale + extraDy, height);
 
           if (isNudgingWarp && isWarpParticipant) {
             if (warpMode === "to-event") {
@@ -509,6 +538,21 @@ export function CosmicParticles() {
           ctx.fillStyle = `rgba(${p.color}, ${(alpha * 0.48).toFixed(2)})`;
           ctx.fill();
           continue;
+        }
+
+        // Vertical ascent hyperspace trails during Mission Launch liftoff
+        if (!staticMode && launchStreakIntensity > 0.06 && launchStreakPhase === "liftoff" && p.depth > 0.3) {
+          const trailH = (22 + 96 * p.depth) * launchStreakIntensity;
+          const grad = ctx.createLinearGradient(drawX, drawY, drawX, drawY - trailH);
+          const streakCol = p.depth > 0.72 ? "56, 189, 248" : p.depth > 0.52 ? "249, 115, 22" : p.color;
+          grad.addColorStop(0, `rgba(${streakCol}, ${Math.min(0.95, alpha * 1.15).toFixed(2)})`);
+          grad.addColorStop(1, `rgba(${streakCol}, 0)`);
+          ctx.beginPath();
+          ctx.moveTo(drawX, drawY);
+          ctx.lineTo(drawX, drawY - trailH);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = Math.max(1.1, p.radius * (1.2 + launchStreakIntensity * 0.8));
+          ctx.stroke();
         }
 
         // Scroll-responsive subtle micro-trail when actively travelling through sections
@@ -1036,6 +1080,21 @@ export function CosmicParticles() {
       warpAccentRgb = "56, 189, 248";
     };
 
+    const handleLaunchStreakEvent = (event: Event) => {
+      const detail = (event as CustomEvent<LaunchStreakEventDetail>).detail;
+      if (!detail || prefersReducedMotion) {
+        launchStreakActive = false;
+        targetLaunchStreakIntensity = 0;
+        launchStreakPhase = "idle";
+        return;
+      }
+      launchStreakActive = detail.active;
+      launchStreakPhase = detail.phase;
+      targetLaunchStreakIntensity = detail.active ? Math.max(0, Math.min(1, detail.intensity)) : 0;
+      if (typeof detail.originX === "number") launchOriginX = detail.originX;
+      if (typeof detail.originY === "number") launchOriginY = detail.originY;
+    };
+
     const handleScroll = () => {
       scrollY = window.scrollY;
       if (prefersReducedMotion) {
@@ -1073,6 +1132,7 @@ export function CosmicParticles() {
     window.addEventListener(GRAVITY_WELL_EVENT, handleGravityWellEvent);
     window.addEventListener(COSMIC_WARP_EVENT, handleWarpEvent);
     window.addEventListener(INTRO_COMPLETE_EVENT, handleIntroComplete);
+    window.addEventListener(LAUNCH_STREAK_EVENT, handleLaunchStreakEvent);
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleResize, { passive: true });
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -1087,6 +1147,7 @@ export function CosmicParticles() {
       window.removeEventListener(GRAVITY_WELL_EVENT, handleGravityWellEvent);
       window.removeEventListener(COSMIC_WARP_EVENT, handleWarpEvent);
       window.removeEventListener(INTRO_COMPLETE_EVENT, handleIntroComplete);
+      window.removeEventListener(LAUNCH_STREAK_EVENT, handleLaunchStreakEvent);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
@@ -1099,7 +1160,7 @@ export function CosmicParticles() {
       ref={canvasRef}
       aria-hidden="true"
       className={`pointer-events-none fixed inset-0 z-0 h-full w-full transition-opacity duration-500 ${
-        isEditorialHome ? "opacity-40" : "opacity-100"
+        isEditorialHome ? "opacity-75" : "opacity-100"
       }`}
     />
   );

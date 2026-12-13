@@ -7,13 +7,25 @@ import type { Transition, Variants } from "framer-motion";
  */
 
 export const INTRO_STORAGE_KEY = "akriti4_intro_seen_v1";
+export const MISSION_LAUNCH_STORAGE_KEY = "akriti4_mission_launched_v1";
 export const DISCOVERY_STORAGE_KEY = "akriti4_universe_discoveries_v1";
 export const REPLAY_INTRO_EVENT = "akriti:replay-intro";
+export const REPLAY_LAUNCH_EVENT = "akriti:replay-launch";
 export const INTRO_COMPLETE_EVENT = "akriti:intro-complete";
 export const COSMIC_WARP_EVENT = "akriti:cosmic-warp";
 export const COSMIC_PULSE_EVENT = "akriti:cosmic-pulse";
 export const COSMIC_ENV_EVENT = "akriti:cosmic-env";
 export const GRAVITY_WELL_EVENT = "akriti:gravity-well";
+export const LAUNCH_STREAK_EVENT = "akriti:launch-streak";
+
+export interface LaunchStreakEventDetail {
+  active: boolean;
+  /** 0..1 intensity of rocket charge or ascent speed */
+  intensity: number;
+  phase: "idle" | "charging" | "liftoff" | "settled";
+  originX?: number;
+  originY?: number;
+}
 
 export type CosmicEnvironmentState =
   | "dormant"
@@ -426,12 +438,12 @@ export const SECTION_AMBIENT_PALETTE: Record<
   string,
   { accentRgb: string; nebulaRgba: string }
 > = {
-  hero: { accentRgb: "196, 181, 253", nebulaRgba: "rgba(124, 58, 237, 0.14)" },
-  "home-events": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.10)" },
-  "home-experiences": { accentRgb: "196, 181, 253", nebulaRgba: "rgba(124, 58, 237, 0.09)" },
-  "home-about": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.08)" },
-  "home-sponsors": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.08)" },
-  "home-team": { accentRgb: "168, 85, 247", nebulaRgba: "rgba(124, 58, 237, 0.09)" },
+  hero: { accentRgb: "249, 115, 22", nebulaRgba: "rgba(124, 58, 237, 0.20)" },
+  "home-events": { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.19)" },
+  "home-experiences": { accentRgb: "34, 211, 238", nebulaRgba: "rgba(124, 58, 237, 0.18)" },
+  "home-about": { accentRgb: "249, 115, 22", nebulaRgba: "rgba(249, 115, 22, 0.15)" },
+  "home-sponsors": { accentRgb: "96, 165, 250", nebulaRgba: "rgba(56, 189, 248, 0.16)" },
+  "home-team": { accentRgb: "168, 85, 247", nebulaRgba: "rgba(168, 85, 247, 0.19)" },
   constellation: { accentRgb: "56, 189, 248", nebulaRgba: "rgba(56, 189, 248, 0.20)" },
   events: { accentRgb: "168, 85, 247", nebulaRgba: "rgba(168, 85, 247, 0.22)" },
   schedule: { accentRgb: "56, 189, 248", nebulaRgba: "rgba(37, 99, 235, 0.20)" },
