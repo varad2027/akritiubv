@@ -1,3 +1,5 @@
+import type { PublicationState } from "@/types/festival";
+
 export interface SocialChannel {
   id: string;
   label: string;
@@ -8,10 +10,12 @@ export interface EnquiryChannel {
   id: string;
   title: string;
   email: string | null;
+  phone?: string | null;
   description: string | null;
 }
 
 export interface FestivalContactConfig {
+  publishState?: PublicationState;
   heading: string;
   subheading: string;
   pendingTitle: string;
@@ -19,6 +23,7 @@ export interface FestivalContactConfig {
   officialEmail: string | null;
   officialPhone: string | null;
   address: string | null;
+  deskHours?: string | null;
   socialLinks: readonly SocialChannel[];
   enquiryChannels: readonly EnquiryChannel[];
 }

@@ -2,15 +2,20 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   CalendarClock,
   ChevronRight,
   Clock,
   Compass,
   ExternalLink,
   FileText,
+  HelpCircle,
   Info,
+  Layers,
   MapPin,
   Tag,
+  UserCheck,
+  Users,
 } from "lucide-react";
 import {
   EventEnergyFilaments,
@@ -19,6 +24,10 @@ import {
 } from "@/components/events/EventDestinationMotion";
 import { EventMotif } from "@/components/events/EventMotif";
 import { SectionReveal } from "@/components/motion/CosmicReveal";
+import {
+  hasAnyEventDetails,
+  hasConfirmedScheduleOrVenue,
+} from "@/data/events";
 import { SITE_INFO } from "@/lib/navigation";
 import type { FestivalEvent } from "@/types/event";
 
@@ -39,14 +48,20 @@ export function EventDetailView({
   const primary = event.constellationPosition.accentColor;
   const secondary = event.visualIdentity.secondaryColor;
 
-  const hasConfirmedScheduleOrVenue = Boolean(
-    event.date || event.time || event.venue,
-  );
-  const hasAnyConfirmedMetadata = Boolean(
-    event.description ||
-      event.category ||
-      hasConfirmedScheduleOrVenue ||
-      (event.rules && event.rules.length > 0),
+  const hasConfirmedSchedule = hasConfirmedScheduleOrVenue(event);
+  const hasAnyConfirmedMetadata = hasAnyEventDetails(event);
+  const teamSizeText = event.teamSize
+    ? event.teamSize.label ??
+      (event.teamSize.min === event.teamSize.max
+        ? `${event.teamSize.min} ${event.teamSize.min === 1 ? "Participant" : "Participants"}`
+        : `${event.teamSize.min}–${event.teamSize.max} Participants`)
+    : null;
+  const hasParticipationSpecs = Boolean(
+    event.eligibility ||
+      teamSizeText ||
+      event.registrationFee ||
+      event.registrationDeadline ||
+      (event.registrationRequirements && event.registrationRequirements.length > 0),
   );
 
   return (
@@ -118,6 +133,12 @@ export function EventDetailView({
               <h1 className="font-display text-4xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-6xl">
                 {event.name}
               </h1>
+
+              {event.tagline && (
+                <p className="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+                  {event.tagline}
+                </p>
+              )}
 
               {event.category && (
                 <div>
@@ -241,6 +262,101 @@ export function EventDetailView({
                 </section>
               )}
 
+              {/* Rounds / Format Breakdown (only when supplied) */}
+              {event.rounds && event.rounds.length > 0 && (
+                <section
+                  aria-labelledby="event-rounds-heading"
+                  className="nebula-surface rounded-2xl p-6 sm:p-8"
+                >
+                  <h2
+                    id="event-rounds-heading"
+                    className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent-violet)]"
+                  >
+                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                    Rounds &amp; Structure
+                  </h2>
+                  <ol className="mt-4 space-y-3">
+                    {event.rounds.map((round, idx) => (
+                      <li
+                        key={idx}
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/55 p-4"
+                      >
+                        <p className="font-mono text-xs uppercase tracking-wider text-[var(--accent-blue)]">
+                          Round {String(idx + 1).padStart(2, "0")} {"//"} {round.title}
+                        </p>
+                        <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                          {round.description}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              {/* Prizes & Certificates (only when supplied) */}
+              {((event.prizes && event.prizes.length > 0) || event.certificates) && (
+                <section
+                  aria-labelledby="event-prizes-heading"
+                  className="nebula-surface rounded-2xl p-6 sm:p-8"
+                >
+                  <h2
+                    id="event-prizes-heading"
+                    className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent-orange)]"
+                  >
+                    <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                    Prizes &amp; Recognition
+                  </h2>
+                  {event.prizes && event.prizes.length > 0 && (
+                    <ul className="mt-4 space-y-2">
+                      {event.prizes.map((prize, idx) => (
+                        <li
+                          key={idx}
+                          className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/55 px-4 py-3 text-sm text-[var(--text-primary)]"
+                        >
+                          {prize}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {event.certificates && (
+                    <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {event.certificates}
+                    </p>
+                  )}
+                </section>
+              )}
+
+              {/* Frequently Asked Questions (only when supplied) */}
+              {event.faqs && event.faqs.length > 0 && (
+                <section
+                  aria-labelledby="event-faqs-heading"
+                  className="nebula-surface rounded-2xl p-6 sm:p-8"
+                >
+                  <h2
+                    id="event-faqs-heading"
+                    className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent-blue)]"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    Frequently Asked Questions
+                  </h2>
+                  <dl className="mt-4 space-y-3">
+                    {event.faqs.map((faq, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/55 p-4"
+                      >
+                        <dt className="text-sm font-semibold text-[var(--text-primary)]">
+                          {faq.question}
+                        </dt>
+                        <dd className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                          {faq.answer}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+
               {/* Polished "Official Details Pending" State when details are not yet published */}
               {!hasAnyConfirmedMetadata && (
                 <section
@@ -359,14 +475,132 @@ export function EventDetailView({
                   )}
                 </dl>
 
-                {!hasConfirmedScheduleOrVenue && (
+                {!hasConfirmedSchedule && (
                   <p className="mt-4 rounded-lg border border-dashed border-[var(--border-subtle)] bg-[#05070E]/45 px-3.5 py-3 font-mono text-xs leading-relaxed text-[var(--text-secondary)]">
                     Date, time, and venue have not yet been announced.
                   </p>
                 )}
               </section>
 
-              {/* 7. Registration Section (only rendered when a genuine registration URL exists) */}
+              {/* Participation, Team Size & Eligibility Specs (only when supplied) */}
+              {hasParticipationSpecs && (
+                <section
+                  aria-labelledby="event-participation-heading"
+                  className="nebula-surface rounded-2xl p-6"
+                >
+                  <h2
+                    id="event-participation-heading"
+                    className="font-mono text-xs uppercase tracking-[0.22em] text-[var(--text-muted)]"
+                  >
+                    Participation &amp; Entry
+                  </h2>
+                  <dl className="mt-4 space-y-3">
+                    {teamSizeText && (
+                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3.5">
+                        <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                          <Users className="h-3 w-3 text-[var(--accent-blue)]" aria-hidden="true" />
+                          Team Size
+                        </dt>
+                        <dd className="mt-1 text-sm text-[var(--text-primary)]">
+                          {teamSizeText}
+                        </dd>
+                      </div>
+                    )}
+                    {event.eligibility && (
+                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3.5">
+                        <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                          <UserCheck className="h-3 w-3 text-[var(--accent-violet)]" aria-hidden="true" />
+                          Eligibility
+                        </dt>
+                        <dd className="mt-1 text-sm text-[var(--text-primary)]">
+                          {event.eligibility}
+                        </dd>
+                      </div>
+                    )}
+                    {event.registrationFee && (
+                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3.5">
+                        <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                          Registration Fee
+                        </dt>
+                        <dd className="mt-1 font-mono text-sm text-[var(--text-primary)]">
+                          {event.registrationFee}
+                        </dd>
+                      </div>
+                    )}
+                    {event.registrationDeadline && (
+                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3.5">
+                        <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                          Registration Deadline
+                        </dt>
+                        <dd className="mt-1 font-mono text-sm text-[var(--text-primary)]">
+                          {event.registrationDeadline}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                  {event.registrationRequirements &&
+                    event.registrationRequirements.length > 0 && (
+                      <div className="mt-3 rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3.5">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                          Requirements
+                        </p>
+                        <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[var(--text-secondary)]">
+                          {event.registrationRequirements.map((req, idx) => (
+                            <li key={idx}>{req}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                </section>
+              )}
+
+              {/* Event Coordinators (only when confirmed) */}
+              {event.coordinators && event.coordinators.length > 0 && (
+                <section
+                  aria-labelledby="event-coordinators-heading"
+                  className="nebula-surface rounded-2xl p-6"
+                >
+                  <h2
+                    id="event-coordinators-heading"
+                    className="font-mono text-xs uppercase tracking-[0.22em] text-[var(--text-muted)]"
+                  >
+                    Event Coordinators
+                  </h2>
+                  <ul className="mt-4 space-y-3">
+                    {event.coordinators.map((coord, idx) => (
+                      <li
+                        key={idx}
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3.5"
+                      >
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">
+                          {coord.name}
+                        </p>
+                        {coord.role && (
+                          <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--accent-blue)]">
+                            {coord.role}
+                          </p>
+                        )}
+                        {coord.phone && (
+                          <p className="mt-1.5 font-mono text-xs text-[var(--text-secondary)]">
+                            <a href={`tel:${coord.phone}`} className="hover:text-white">
+                              {coord.phone}
+                            </a>
+                          </p>
+                        )}
+                        {coord.email && (
+                          <p className="mt-0.5 break-all font-mono text-xs text-[var(--accent-blue)]">
+                            <a href={`mailto:${coord.email}`} className="hover:underline">
+                              {coord.email}
+                            </a>
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {/* 7. Registration Section (supports open with URL and explicit closed state) */}
               {event.registrationStatus === "open" && event.registrationUrl && (
                 <section
                   aria-labelledby="event-registration-heading"
@@ -390,6 +624,22 @@ export function EventDetailView({
                     <span>Register Now</span>
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   </a>
+                </section>
+              )}
+              {event.registrationStatus === "closed" && (
+                <section
+                  aria-labelledby="event-registration-closed-heading"
+                  className="nebula-surface rounded-2xl p-6"
+                >
+                  <h2
+                    id="event-registration-closed-heading"
+                    className="font-mono text-xs uppercase tracking-[0.22em] text-[var(--text-muted)]"
+                  >
+                    Registration Closed
+                  </h2>
+                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                    Registrations for {event.name} are now closed.
+                  </p>
                 </section>
               )}
             </aside>

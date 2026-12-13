@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { useUniverse } from "@/components/cosmic/UniverseContext";
 import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
 import { Reveal, useSafeReducedMotion } from "@/components/motion/CosmicReveal";
-import { TEAM_CONFIG } from "@/data/team";
+import { hasConfirmedTeamMembers, TEAM_CONFIG } from "@/data/team";
 import { COSMIC_EASE } from "@/lib/motion";
 import { SITE_INFO } from "@/lib/navigation";
 
@@ -29,6 +29,8 @@ export function EditorialTeam() {
   const { navigateWithWarp } = usePageTransition();
   const [activeCluster, setActiveCluster] = useState<string>("council");
   const [apexLocked, setApexLocked] = useState(false);
+  const hasMembers = hasConfirmedTeamMembers(TEAM_CONFIG);
+  const leadMembers = TEAM_CONFIG.members.slice(0, 4);
 
   const activeNode =
     COUNCIL_NODES.find((n) => n.id === activeCluster) ?? COUNCIL_NODES[0];
@@ -105,15 +107,48 @@ export function EditorialTeam() {
           </p>
 
           <div className="border-l-2 border-[#A855F7]/45 pl-5 sm:pl-6">
-            <h3 className="font-display text-lg font-semibold text-[#F5F6FA] sm:text-xl">
-              {TEAM_CONFIG.pendingTitle}
-            </h3>
-            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
-              {TEAM_CONFIG.pendingMessage}
-            </p>
-            <p className="mt-3.5 font-mono text-[11px] leading-relaxed text-[#7E8FA6]">
-              {SITE_INFO.registrationNotice}
-            </p>
+            {hasMembers ? (
+              <>
+                <h3 className="font-display text-lg font-semibold text-[#F5F6FA] sm:text-xl">
+                  {TEAM_CONFIG.members.length} Organising{" "}
+                  {TEAM_CONFIG.members.length === 1 ? "Member" : "Members"} Confirmed
+                </h3>
+                <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {leadMembers.map((member) => (
+                    <li
+                      key={member.id}
+                      className="rounded-xl border border-white/10 bg-[#0A0E1C]/70 px-3.5 py-2.5"
+                    >
+                      <p className="text-sm font-semibold text-[#F5F6FA]">
+                        {member.name}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#38BDF8]">
+                        {member.role}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+                {SITE_INFO.registrationState !== "open" && (
+                  <p className="mt-3.5 font-mono text-[11px] leading-relaxed text-[#7E8FA6]">
+                    {SITE_INFO.registrationNotice}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <h3 className="font-display text-lg font-semibold text-[#F5F6FA] sm:text-xl">
+                  {TEAM_CONFIG.pendingTitle}
+                </h3>
+                <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
+                  {TEAM_CONFIG.pendingMessage}
+                </p>
+                {SITE_INFO.registrationState !== "open" && (
+                  <p className="mt-3.5 font-mono text-[11px] leading-relaxed text-[#7E8FA6]">
+                    {SITE_INFO.registrationNotice}
+                  </p>
+                )}
+              </>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-4 pt-1">

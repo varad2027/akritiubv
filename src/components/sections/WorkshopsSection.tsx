@@ -317,7 +317,7 @@ export function WorkshopsSection() {
                   >
                     <div className="space-y-3">
                       <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
-                        Knowledge Portal
+                        {workshop.category ?? "Knowledge Portal"}
                       </span>
                       <h3 className="font-display text-xl font-bold text-[var(--text-primary)]">
                         {workshop.title}
@@ -328,9 +328,16 @@ export function WorkshopsSection() {
                         </p>
                       )}
                     </div>
-                    {(workshop.date || workshop.venue) && (
+                    {(workshop.date || workshop.venue || workshop.duration || workshop.fee) && (
                       <p className="mt-5 border-t border-cyan-500/20 pt-3 font-mono text-xs text-[var(--text-secondary)]">
-                        {[workshop.date, workshop.venue].filter(Boolean).join(" · ")}
+                        {[
+                          workshop.date,
+                          workshop.duration,
+                          workshop.venue,
+                          workshop.fee,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </p>
                     )}
                   </button>
@@ -735,6 +742,59 @@ export function WorkshopsSection() {
                           </dt>
                           <dd className="mt-1 text-xs text-[var(--text-primary)]">
                             {selectedWorkshop.instructor}
+                            {selectedWorkshop.instructorRole
+                              ? ` — ${selectedWorkshop.instructorRole}`
+                              : ""}
+                          </dd>
+                        </div>
+                      )}
+                      {selectedWorkshop.duration && (
+                        <div className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3">
+                          <dt className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                            Duration
+                          </dt>
+                          <dd className="mt-1 font-mono text-xs text-[var(--text-primary)]">
+                            {selectedWorkshop.duration}
+                          </dd>
+                        </div>
+                      )}
+                      {selectedWorkshop.capacity != null && (
+                        <div className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3">
+                          <dt className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                            Capacity
+                          </dt>
+                          <dd className="mt-1 font-mono text-xs text-[var(--text-primary)]">
+                            {selectedWorkshop.capacity} Seats
+                          </dd>
+                        </div>
+                      )}
+                      {selectedWorkshop.fee && (
+                        <div className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3">
+                          <dt className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                            Fee
+                          </dt>
+                          <dd className="mt-1 font-mono text-xs text-[var(--text-primary)]">
+                            {selectedWorkshop.fee}
+                          </dd>
+                        </div>
+                      )}
+                      {selectedWorkshop.eligibility && (
+                        <div className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3 sm:col-span-2">
+                          <dt className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                            Eligibility
+                          </dt>
+                          <dd className="mt-1 text-xs text-[var(--text-primary)]">
+                            {selectedWorkshop.eligibility}
+                          </dd>
+                        </div>
+                      )}
+                      {selectedWorkshop.prerequisites && (
+                        <div className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3 sm:col-span-2">
+                          <dt className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                            Prerequisites
+                          </dt>
+                          <dd className="mt-1 text-xs text-[var(--text-primary)]">
+                            {selectedWorkshop.prerequisites}
                           </dd>
                         </div>
                       )}
@@ -773,7 +833,28 @@ export function WorkshopsSection() {
                       )}
                     </dl>
 
-                    {selectedWorkshop.status === "confirmed" &&
+                    {selectedWorkshop.materialsRequired &&
+                      selectedWorkshop.materialsRequired.length > 0 && (
+                        <div className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3.5">
+                          <p className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                            Materials Required
+                          </p>
+                          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-[var(--text-secondary)]">
+                            {selectedWorkshop.materialsRequired.map((mat, idx) => (
+                              <li key={idx}>{mat}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                    {selectedWorkshop.instructorBio && (
+                      <p className="rounded-lg border border-[var(--border-subtle)] bg-[#05070E]/60 p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {selectedWorkshop.instructorBio}
+                      </p>
+                    )}
+
+                    {(selectedWorkshop.status === "confirmed" ||
+                      selectedWorkshop.registrationStatus === "open") &&
                       selectedWorkshop.registrationUrl && (
                         <a
                           href={selectedWorkshop.registrationUrl}

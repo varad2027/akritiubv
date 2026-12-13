@@ -33,6 +33,7 @@ import {
 } from "@/lib/motion";
 
 const DIMENSIONAL_SECTION_IDS = new Set([
+  "star-birth",
   "home-highlights",
   "constellation",
   "schedule",
@@ -94,6 +95,8 @@ function resolveSectionAccent(sectionId: string): {
   secondaryColor: string;
 } {
   switch (sectionId) {
+    case "star-birth":
+      return { accentColor: "#38BDF8", secondaryColor: "#F97316" };
     case "workshops":
       return { accentColor: "#22D3EE", secondaryColor: "#7C3AED" };
     case "sponsors":
@@ -692,10 +695,16 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    const isViewportScrollLocked = () =>
-      document.documentElement.hasAttribute("data-intro") ||
-      document.documentElement.style.overflow === "hidden" ||
-      document.body.style.overflow === "hidden";
+    const isViewportScrollLocked = () => {
+      const gate = document.documentElement.dataset.missionGate;
+      return (
+        gate === "locked" ||
+        gate === "replaying" ||
+        document.documentElement.hasAttribute("data-intro") ||
+        document.documentElement.style.overflow === "hidden" ||
+        document.body.style.overflow === "hidden"
+      );
+    };
 
     const alignToTarget = async () => {
       if (cancelled) return;
@@ -767,7 +776,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       });
       unlockObserver.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ["data-intro", "style"],
+        attributeFilter: ["data-intro", "data-mission-gate", "style"],
       });
       unlockObserver.observe(document.body, {
         attributes: true,

@@ -16,6 +16,7 @@ import { useUniverse } from "@/components/cosmic/UniverseContext";
 import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
 import { useSafeReducedMotion } from "@/components/motion/CosmicReveal";
 import { COSMIC_EASE } from "@/lib/motion";
+import { CONFIRMED_EVENTS } from "@/data/events";
 import { SITE_INFO } from "@/lib/navigation";
 
 const STELLAR_CHAPTERS: readonly {
@@ -330,7 +331,7 @@ export function EditorialHero() {
           <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/[0.14] bg-[#080C18]/85 px-3 py-1 backdrop-blur-md sm:px-4 sm:py-1.5">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F97316]" aria-hidden="true" />
             <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#D2DAE8] lg:text-[11px] lg:tracking-[0.2em]">
-              {SITE_INFO.institution} {"·"} Technical Festival {"·"} Edition IV
+              {SITE_INFO.institution} {"·"} Technical Festival {"·"} {SITE_INFO.editionLabel}
             </span>
           </div>
 
@@ -374,10 +375,11 @@ export function EditorialHero() {
             </Link>
 
             <Link
-              href="#home-events"
-              className="focus-ring-nebula inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-[#080C18]/75 px-4 py-2.5 text-sm font-medium text-[#CBD5E1] transition-colors hover:border-[#38BDF8]/50 hover:text-white sm:px-5"
+              href="/#star-birth"
+              className="focus-ring-nebula group inline-flex min-h-11 items-center gap-2 rounded-full border border-[#38BDF8]/40 bg-[#080C18]/82 px-5 py-2.5 text-sm font-medium text-[#E0F2FE] shadow-[0_0_24px_rgba(56,189,248,0.14)] transition-all hover:border-[#FDE68A]/65 hover:bg-[#0D152B] hover:text-white sm:min-h-12 sm:px-6"
             >
-              <span>Browse Worlds</span>
+              <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+              <span>Enter Star Birth</span>
             </Link>
           </div>
           {/* Interactive 6-Chapter Stellar Formation Selector (Single Row on lg+) */}
@@ -487,7 +489,7 @@ export function EditorialHero() {
                 Line-Up
               </dt>
               <dd className="mt-1 text-sm font-medium text-[#38BDF8]">
-                8 Confirmed Events
+                {CONFIRMED_EVENTS.length} Confirmed Events
               </dd>
             </div>
           </dl>

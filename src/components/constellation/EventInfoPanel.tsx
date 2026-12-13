@@ -19,6 +19,7 @@ import {
   Tag,
   X,
 } from "lucide-react";
+import { hasAnyEventDetails, hasConfirmedScheduleOrVenue } from "@/data/events";
 import { COSMIC_EASE } from "@/lib/motion";
 import type { FestivalEvent } from "@/types/event";
 
@@ -62,19 +63,12 @@ export function EventInfoPanel({
 
   const accentColor = selectedEvent?.constellationPosition.accentColor;
 
-  const hasConfirmedScheduleOrVenue = Boolean(
-    selectedEvent &&
-      (selectedEvent.category ||
-        selectedEvent.date ||
-        selectedEvent.time ||
-        selectedEvent.venue),
+  const hasConfirmedSchedule = Boolean(
+    selectedEvent && hasConfirmedScheduleOrVenue(selectedEvent),
   );
 
   const hasAnyConfirmedDetails = Boolean(
-    selectedEvent &&
-      (selectedEvent.description ||
-        hasConfirmedScheduleOrVenue ||
-        (selectedEvent.rules && selectedEvent.rules.length > 0)),
+    selectedEvent && hasAnyEventDetails(selectedEvent),
   );
 
   return (
@@ -178,7 +172,7 @@ export function EventInfoPanel({
               )}
 
               {/* Confirmed Specifications (each field rendered only when confirmed) */}
-              {hasConfirmedScheduleOrVenue && (
+              {hasConfirmedSchedule && (
                 <div className="space-y-2.5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
                     Confirmed Schedule &amp; Venue

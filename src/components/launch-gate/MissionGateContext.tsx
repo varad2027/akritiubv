@@ -125,7 +125,7 @@ export function MissionGateProvider({
     } else {
       shell.inert = false;
       document.documentElement.dataset.missionGate = "unlocked";
-      if (window.location.pathname === "/") {
+      if (window.location.pathname === "/" && !window.location.hash) {
         window.scrollTo({ top: 0, behavior: "auto" });
       }
 

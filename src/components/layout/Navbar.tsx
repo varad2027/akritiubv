@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Lock, Menu, Orbit } from "lucide-react";
+import { Lock, Menu, Orbit, ArrowUpRight } from "lucide-react";
 import { useMissionGate } from "@/components/launch-gate/MissionGateContext";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { CosmicCommandModal } from "@/components/navigation/CosmicCommandModal";
@@ -12,6 +12,7 @@ import {
   ExploreUniverseHub,
   OPEN_UNIVERSE_HUB_EVENT,
 } from "@/components/navigation/ExploreUniverseHub";
+import { FESTIVAL_CONFIG } from "@/data/festival";
 import { NAVBAR_INDICATOR_SPRING } from "@/lib/motion";
 import {
   OPEN_COMMAND_PALETTE_EVENT,
@@ -21,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 
 function isDestinationActive(pathname: string, href: string): boolean {
+  if (href.includes("#")) return false;
   if (href === "/") return pathname === "/";
   if (href === "/events") {
     return pathname === "/events" || pathname.startsWith("/events/");
@@ -220,7 +222,7 @@ export function Navbar() {
                   }}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "focus-ring-nebula group relative inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-md px-3.5 py-2.5 text-sm font-medium tracking-wide transition-colors duration-200 xl:px-4",
+                    "focus-ring-nebula group relative inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-md px-2.5 py-2.5 text-sm font-medium tracking-wide transition-colors duration-200 xl:px-3.5",
                     isActive
                       ? "text-[var(--text-primary)]"
                       : "text-[var(--text-secondary)] hover:text-white active:scale-[0.98]",
@@ -272,40 +274,67 @@ export function Navbar() {
             </button>
 
             <div ref={registerMenuRef} className="relative hidden sm:block">
-              <button
-                type="button"
-                onClick={(e) => {
-                  if (e.detail > 0) e.currentTarget.blur();
-                  setRegisterNoticeVisible((prev) => !prev);
-                }}
-                aria-expanded={registerNoticeVisible}
-                aria-describedby="nav-register-status"
-                className="focus-ring-nebula inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.12] bg-[#080C18]/60 px-3.5 py-2 text-xs font-medium tracking-wide text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-orange)]/45 hover:text-white active:scale-[0.98] cursor-pointer"
-              >
-                <Lock
-                  className="h-3.5 w-3.5 text-[var(--accent-orange)]/85"
-                  aria-hidden="true"
-                />
-                <span>Register</span>
-                <span className="font-mono text-[9.5px] uppercase tracking-wider text-[var(--accent-orange)]/90">
-                  Soon
-                </span>
-              </button>
-
-              {registerNoticeVisible && (
-                <div
-                  id="nav-register-status"
-                  role="status"
-                  aria-live="polite"
-                  className="absolute right-0 top-12 z-50 w-72 rounded-xl border border-[var(--border-subtle)] bg-[#070B18]/97 p-3.5 shadow-2xl backdrop-blur-xl"
+              {FESTIVAL_CONFIG.registration.state === "open" &&
+              FESTIVAL_CONFIG.registration.portalUrl ? (
+                <a
+                  href={FESTIVAL_CONFIG.registration.portalUrl}
+                  target={
+                    FESTIVAL_CONFIG.registration.portalUrl.startsWith("/")
+                      ? undefined
+                      : "_blank"
+                  }
+                  rel={
+                    FESTIVAL_CONFIG.registration.portalUrl.startsWith("/")
+                      ? undefined
+                      : "noopener noreferrer"
+                  }
+                  className="focus-ring-nebula inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--accent-orange)]/60 bg-[var(--accent-orange)]/15 px-4 py-2 text-xs font-semibold tracking-wide text-white transition-colors hover:bg-[var(--accent-orange)]/25 active:scale-[0.98]"
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent-orange)]">
-                    Registration Unavailable
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {SITE_INFO.registrationNotice}
-                  </p>
-                </div>
+                  <span>{FESTIVAL_CONFIG.registration.ctaLabel}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent-orange)]" aria-hidden="true" />
+                </a>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      if (e.detail > 0) e.currentTarget.blur();
+                      setRegisterNoticeVisible((prev) => !prev);
+                    }}
+                    aria-expanded={registerNoticeVisible}
+                    aria-describedby="nav-register-status"
+                    className="focus-ring-nebula inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.12] bg-[#080C18]/60 px-3.5 py-2 text-xs font-medium tracking-wide text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-orange)]/45 hover:text-white active:scale-[0.98] cursor-pointer"
+                  >
+                    <Lock
+                      className="h-3.5 w-3.5 text-[var(--accent-orange)]/85"
+                      aria-hidden="true"
+                    />
+                    <span>{FESTIVAL_CONFIG.registration.ctaLabel}</span>
+                    <span className="font-mono text-[9.5px] uppercase tracking-wider text-[var(--accent-orange)]/90">
+                      {FESTIVAL_CONFIG.registration.state === "closed"
+                        ? "Closed"
+                        : FESTIVAL_CONFIG.registration.badgeLabel}
+                    </span>
+                  </button>
+
+                  {registerNoticeVisible && (
+                    <div
+                      id="nav-register-status"
+                      role="status"
+                      aria-live="polite"
+                      className="absolute right-0 top-12 z-50 w-72 rounded-xl border border-[var(--border-subtle)] bg-[#070B18]/97 p-3.5 shadow-2xl backdrop-blur-xl"
+                    >
+                      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent-orange)]">
+                        {FESTIVAL_CONFIG.registration.state === "closed"
+                          ? "Registration Closed"
+                          : FESTIVAL_CONFIG.registration.noticeTitle}
+                      </p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {FESTIVAL_CONFIG.registration.notice}
+                      </p>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type MouseEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Radio } from "lucide-react";
@@ -8,8 +9,8 @@ import { useUniverse } from "@/components/cosmic/UniverseContext";
 import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
 import { ConceptArtworkPlate } from "@/components/gallery/ConceptArtworkPlate";
 import { Reveal, useSafeReducedMotion } from "@/components/motion/CosmicReveal";
-import { GALLERY_CONFIG } from "@/data/gallery";
-import { WORKSHOPS_CONFIG } from "@/data/workshops";
+import { GALLERY_CONFIG, hasVerifiedGalleryItems } from "@/data/gallery";
+import { hasConfirmedWorkshops, WORKSHOPS_CONFIG } from "@/data/workshops";
 import { COSMIC_EASE } from "@/lib/motion";
 
 /**
@@ -23,6 +24,11 @@ export function EditorialExperiences() {
   const { emitCosmicPulse, recordSecretDiscovery } = useUniverse();
   const { navigateWithWarp } = usePageTransition();
   const [chamberTuned, setChamberTuned] = useState(false);
+
+  const hasWorkshops = hasConfirmedWorkshops(WORKSHOPS_CONFIG);
+  const featuredWorkshop = WORKSHOPS_CONFIG.items[0] ?? null;
+  const hasGallery = hasVerifiedGalleryItems(GALLERY_CONFIG);
+  const featuredGalleryItem = GALLERY_CONFIG.items[0] ?? null;
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
@@ -213,16 +219,29 @@ export function EditorialExperiences() {
             <div className="mt-4 flex flex-1 flex-col justify-between space-y-5">
               <div>
                 <h3 className="font-display text-2xl font-semibold text-[#F5F6FA] transition-colors group-hover:text-white sm:text-[1.65rem]">
-                  {WORKSHOPS_CONFIG.pendingTitle}
+                  {hasWorkshops && featuredWorkshop
+                    ? featuredWorkshop.title
+                    : WORKSHOPS_CONFIG.pendingTitle}
                 </h3>
                 <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
-                  {WORKSHOPS_CONFIG.pendingMessage}
+                  {hasWorkshops
+                    ? featuredWorkshop?.description ||
+                      `${WORKSHOPS_CONFIG.items.length} confirmed technical workshops and hands-on sessions open inside the Research Chamber.`
+                    : WORKSHOPS_CONFIG.pendingMessage}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-4">
                 <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7E8FA6]">
-                  Schedule TBA
+                  {hasWorkshops
+                    ? [
+                        `${WORKSHOPS_CONFIG.items.length} ${WORKSHOPS_CONFIG.items.length === 1 ? "Workshop" : "Workshops"} Confirmed`,
+                        featuredWorkshop?.date,
+                        featuredWorkshop?.venue,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : "Schedule TBA"}
                 </span>
                 <Link
                   href="/experiences#workshops"
@@ -231,7 +250,9 @@ export function EditorialExperiences() {
                   }
                   className="focus-ring-nebula inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#22D3EE] transition-colors hover:text-white"
                 >
-                  <span>Inspect Research Chamber</span>
+                  <span>
+                    {hasWorkshops ? "View Workshops" : "Inspect Research Chamber"}
+                  </span>
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </Link>
               </div>
@@ -263,10 +284,20 @@ export function EditorialExperiences() {
 
             {/* Feathered Interferometer Optical Viewport */}
             <div className="relative h-60 w-full overflow-hidden sm:h-72 [mask-image:radial-gradient(ellipse_90%_88%_at_50%_50%,black_56%,transparent_100%)]">
-              <ConceptArtworkPlate
-                variant="interferometer"
-                className="transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none"
-              />
+              {hasGallery && featuredGalleryItem ? (
+                <Image
+                  src={featuredGalleryItem.src}
+                  alt={featuredGalleryItem.alt}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none"
+                />
+              ) : (
+                <ConceptArtworkPlate
+                  variant="interferometer"
+                  className="transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none"
+                />
+              )}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050812]/80 via-transparent to-transparent"
@@ -297,16 +328,22 @@ export function EditorialExperiences() {
             <div className="mt-4 flex flex-1 flex-col justify-between space-y-5">
               <div>
                 <h3 className="font-display text-2xl font-semibold text-[#F5F6FA] transition-colors group-hover:text-white sm:text-[1.65rem]">
-                  {GALLERY_CONFIG.pendingTitle}
+                  {hasGallery
+                    ? featuredGalleryItem?.caption ?? GALLERY_CONFIG.heading
+                    : GALLERY_CONFIG.pendingTitle}
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
-                  {GALLERY_CONFIG.pendingMessage}
+                  {hasGallery
+                    ? `${GALLERY_CONFIG.subheading} Exploring ${GALLERY_CONFIG.items.length} verified festival frames in the Visual Archive.`
+                    : GALLERY_CONFIG.pendingMessage}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-4">
                 <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7E8FA6]">
-                  Photography Pending
+                  {hasGallery
+                    ? `${GALLERY_CONFIG.items.length} Verified Frames`
+                    : "Photography Pending"}
                 </span>
                 <Link
                   href="/experiences#gallery"

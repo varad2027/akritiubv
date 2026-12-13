@@ -7,68 +7,16 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Compass, Sparkles } from "lucide-react";
 import { useUniverse } from "@/components/cosmic/UniverseContext";
 import { Reveal } from "@/components/motion/CosmicReveal";
+import { CONFIRMED_EVENTS } from "@/data/events";
+import {
+  FESTIVAL_CONFIG,
+  getFestivalDatesDisplay,
+} from "@/data/festival";
 import { COSMIC_EASE } from "@/lib/motion";
 import { SITE_INFO } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-interface ChronicleChapter {
-  index: string;
-  label: string;
-  navTitle: string;
-  title: string;
-  copy: string;
-  statusTag: string;
-  accentColor: string;
-  secondaryColor: string;
-  orbScale: number;
-  objectPosition: string;
-  glowGradient: string;
-}
-
-const CHRONICLE_CHAPTERS: readonly ChronicleChapter[] = [
-  {
-    index: "01",
-    label: "Chapter 01 — The Origin",
-    navTitle: "The Origin",
-    title: "AKRITI 4.0",
-    copy: "AKRITI 4.0 is the technical festival organized by ICT MARJ—a gathering space designed for technical curiosity, friendly competition, and collaborative problem-solving across disciplines.",
-    statusTag: "Identity Confirmed · ICT MARJ",
-    accentColor: "#38BDF8",
-    secondaryColor: "#7C3AED",
-    orbScale: 1.0,
-    objectPosition: "60% 48%",
-    glowGradient:
-      "radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(124,58,237,0.14) 55%, transparent 78%)",
-  },
-  {
-    index: "02",
-    label: "Chapter 02 — The Convergence",
-    navTitle: "Convergence",
-    title: "NEBULA GENESIS",
-    copy: "NEBULA GENESIS draws from stellar birth: the moment dispersed matter coalesces under gravity to ignite a newborn star. It frames the festival as an origin point where engineering, science, and creativity converge.",
-    statusTag: "Theme Active · Stellar Birth",
-    accentColor: "#A855F7",
-    secondaryColor: "#E879F9",
-    orbScale: 1.07,
-    objectPosition: "66% 45%",
-    glowGradient:
-      "radial-gradient(circle, rgba(168,85,247,0.28) 0%, rgba(232,121,249,0.16) 55%, transparent 78%)",
-  },
-  {
-    index: "03",
-    label: "Chapter 03 — The Genesis",
-    navTitle: "The Genesis",
-    title: "ICT MARJ",
-    copy: "Presented under the banner of ICT MARJ, AKRITI 4.0 unites eight confirmed discoveries alongside upcoming workshops, alliances, and campus experiences as official details are finalized.",
-    statusTag: "8 Discoveries Live · Dates TBA",
-    accentColor: "#F97316",
-    secondaryColor: "#38BDF8",
-    orbScale: 1.13,
-    objectPosition: "68% 46%",
-    glowGradient:
-      "radial-gradient(circle, rgba(249,115,22,0.28) 0%, rgba(168,85,247,0.18) 54%, transparent 80%)",
-  },
-] as const;
+const CHRONICLE_CHAPTERS = FESTIVAL_CONFIG.chronicleChapters;
 
 /**
  * Sector 09: About — The Genesis Chronicle.
@@ -87,6 +35,12 @@ export function AboutSection() {
   const manualUnlockTimerRef = useRef<number | null>(null);
 
   const activeChapter = CHRONICLE_CHAPTERS[activeChapterIdx] ?? CHRONICLE_CHAPTERS[0];
+  const dynamicStatusTag =
+    activeChapter.statusTag ??
+    `${CONFIRMED_EVENTS.length} Discoveries Live · ${getFestivalDatesDisplay(FESTIVAL_CONFIG)}`;
+  const hasMilestones =
+    FESTIVAL_CONFIG.milestonesState !== "unpublished" &&
+    FESTIVAL_CONFIG.milestones.length > 0;
 
   // Passive scroll-linked chapter progression via IntersectionObserver (Desktop & Mobile)
   useEffect(() => {
@@ -279,7 +233,7 @@ export function AboutSection() {
                   {activeChapter.label}
                 </span>
                 <span className="text-[var(--text-muted)]">
-                  {activeChapter.statusTag}
+                  {dynamicStatusTag}
                 </span>
               </div>
 
@@ -409,6 +363,32 @@ export function AboutSection() {
                 </article>
               );
             })}
+
+            {/* Confirmed Important Dates & Milestones (only when published) */}
+            {hasMilestones && (
+              <div className="rounded-2xl border border-white/12 bg-[#060A16]/85 p-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--accent-blue)]">
+                  Important Dates &amp; Milestones
+                </p>
+                <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {FESTIVAL_CONFIG.milestones.map((ms) => (
+                    <div
+                      key={ms.id}
+                      className="rounded-lg border border-white/10 bg-[#05070E]/60 px-3.5 py-2.5"
+                    >
+                      <dt className="text-xs font-medium text-[var(--text-primary)]">
+                        {ms.label}
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-[11px] text-[var(--accent-orange)]">
+                        {[ms.dateLabel ?? "TBA", ms.timeLabel]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
 
             {/* Final Chapter Action Route back to Events or forward to Comms */}
             <div className="flex flex-wrap items-center gap-3 pt-2">

@@ -1,6 +1,7 @@
 import type { FestivalEvent } from "@/types/event";
+import type { PublicationState } from "@/types/festival";
 
-export type SchedulePublishState = "unpublished" | "partial" | "published";
+export type SchedulePublishState = PublicationState;
 
 export interface ScheduleEntry {
   id: string;

@@ -36,18 +36,49 @@ const EMPTY_SUBSCRIBE = () => () => {};
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-const OUTER_NODES: Record<
-  Exclude<DestinationId, "home">,
-  { xPct: number; yPct: number; svgX: number; svgY: number }
-> = {
-  events: { xPct: 23, yPct: 24, svgX: 161, svgY: 120 },
-  experiences: { xPct: 77, yPct: 24, svgX: 539, svgY: 120 },
-  universe: { xPct: 23, yPct: 76, svgX: 161, svgY: 380 },
-  contact: { xPct: 77, yPct: 76, svgX: 539, svgY: 380 },
+type HubInspectId = DestinationId | "star-birth";
+
+interface HubDestinationSpec {
+  id: HubInspectId;
+  code: string;
+  label: string;
+  cosmicName: string;
+  href: string;
+  description: string;
+  subSectors: readonly string[];
+  accentColor: string;
+  secondaryColor: string;
+  featured?: boolean;
+}
+
+const STAR_BIRTH_HUB_DEST: HubDestinationSpec = {
+  id: "star-birth",
+  code: "FEATURED · 3D",
+  label: "Star Birth",
+  cosmicName: "Stellar Nursery Experience",
+  href: "/#star-birth",
+  description:
+    "Interactive 3D GLSL journey through all six astrophysical stages of star formation — from cold molecular cloud to a glowing main-sequence star.",
+  subSectors: ["Molecular Cloud", "Accretion & Jets", "Main-Sequence Star"],
+  accentColor: "#FDE047",
+  secondaryColor: "#38BDF8",
+  featured: true,
 };
 
-const NODE_ICONS: Record<DestinationId, typeof Sparkles> = {
+const OUTER_NODES: Record<
+  Exclude<HubInspectId, "home">,
+  { xPct: number; yPct: number; svgX: number; svgY: number }
+> = {
+  "star-birth": { xPct: 50, yPct: 16, svgX: 350, svgY: 80 },
+  events: { xPct: 19, yPct: 35, svgX: 133, svgY: 175 },
+  experiences: { xPct: 81, yPct: 35, svgX: 567, svgY: 175 },
+  universe: { xPct: 21, yPct: 77, svgX: 147, svgY: 385 },
+  contact: { xPct: 79, yPct: 77, svgX: 553, svgY: 385 },
+};
+
+const NODE_ICONS: Record<HubInspectId, typeof Sparkles> = {
   home: Sparkles,
+  "star-birth": Sparkles,
   events: Compass,
   experiences: FlaskConical,
   universe: Orbit,
@@ -93,8 +124,8 @@ export function ExploreUniverseHub({
     [pathname],
   );
 
-  const [hoveredId, setHoveredId] = useState<DestinationId | null>(null);
-  const [propagatingId, setPropagatingId] = useState<DestinationId | null>(null);
+  const [hoveredId, setHoveredId] = useState<HubInspectId | null>(null);
+  const [propagatingId, setPropagatingId] = useState<HubInspectId | null>(null);
   const [overdriveActive, setOverdriveActive] = useState(false);
   const isClient = useSyncExternalStore(
     EMPTY_SUBSCRIBE,
@@ -111,10 +142,16 @@ export function ExploreUniverseHub({
   const pointerTargetRef = useRef({ x: 0, y: 0 });
   const pointerCurrRef = useRef({ x: 0, y: 0 });
 
-  const activeInspectId = hoveredId ?? currentDestId;
+  const allHubDestinations: readonly HubDestinationSpec[] = [
+    COSMIC_DESTINATIONS[0],
+    STAR_BIRTH_HUB_DEST,
+    ...COSMIC_DESTINATIONS.slice(1),
+  ];
+
+  const activeInspectId: HubInspectId = hoveredId ?? currentDestId;
   const inspectedDest =
-    COSMIC_DESTINATIONS.find((d) => d.id === activeInspectId) ??
-    COSMIC_DESTINATIONS[0];
+    allHubDestinations.find((d) => d.id === activeInspectId) ??
+    allHubDestinations[0];
 
   const handleClose = () => {
     setHoveredId(null);
@@ -233,7 +270,7 @@ export function ExploreUniverseHub({
   };
 
   const handleSelectDestination = (
-    dest: CosmicDestination,
+    dest: HubDestinationSpec | CosmicDestination,
     event?: React.MouseEvent<HTMLButtonElement>,
   ) => {
     const rect = event?.currentTarget.getBoundingClientRect();
@@ -281,10 +318,13 @@ export function ExploreUniverseHub({
   if (!isClient) return null;
 
   const homeDest = COSMIC_DESTINATIONS[0];
-  const outerDests = COSMIC_DESTINATIONS.filter(
-    (d): d is CosmicDestination & { id: Exclude<DestinationId, "home"> } =>
-      d.id !== "home",
-  );
+  const outerDests: readonly (HubDestinationSpec & { id: Exclude<HubInspectId, "home"> })[] = [
+    STAR_BIRTH_HUB_DEST as HubDestinationSpec & { id: "star-birth" },
+    ...COSMIC_DESTINATIONS.filter(
+      (d): d is CosmicDestination & { id: Exclude<DestinationId, "home"> } =>
+        d.id !== "home",
+    ),
+  ];
 
   return createPortal(
     <AnimatePresence>
@@ -417,7 +457,7 @@ export function ExploreUniverseHub({
 
                   {/* Outer progression arc loop */}
                   <path
-                    d="M161 120 Q350 76 539 120 Q602 250 539 380 Q350 424 161 380 Q98 250 161 120"
+                    d="M350 80 L567 175 L553 385 L147 385 L133 175 Z"
                     fill="none"
                     stroke={overdriveActive ? "rgba(56,189,248,0.34)" : "rgba(148,163,184,0.14)"}
                     strokeWidth="1"
@@ -522,7 +562,9 @@ export function ExploreUniverseHub({
                         top: `${pos.yPct}%`,
                         borderColor: isHighlighted
                           ? dest.accentColor
-                          : "rgba(148,163,184,0.28)",
+                          : dest.featured
+                            ? "rgba(253,224,71,0.42)"
+                            : "rgba(148,163,184,0.28)",
                         boxShadow: isHighlighted
                           ? `0 0 28px -4px ${dest.accentColor}66`
                           : "none",
@@ -541,6 +583,11 @@ export function ExploreUniverseHub({
                       <span className="min-w-0">
                         <span className="flex items-center gap-1.5 font-display text-sm font-bold tracking-wide text-white">
                           <span>{dest.label.toUpperCase()}</span>
+                          {dest.featured && (
+                            <span className="rounded-full border border-[#FDE047]/45 bg-[#FDE047]/15 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-wider text-[#FDE047]">
+                              Featured
+                            </span>
+                          )}
                           {isCurrent && (
                             <span
                               className="h-2 w-2 rounded-full"
@@ -650,7 +697,7 @@ export function ExploreUniverseHub({
                 />
 
                 <div className="space-y-3">
-                  {COSMIC_DESTINATIONS.map((dest) => {
+                  {allHubDestinations.map((dest) => {
                     const Icon = NODE_ICONS[dest.id];
                     const isCurrent = currentDestId === dest.id;
                     return (
@@ -668,7 +715,9 @@ export function ExploreUniverseHub({
                             "focus-ring-nebula flex min-h-[72px] w-full items-center justify-between gap-3 rounded-2xl border bg-[#070B18]/92 px-4 py-3.5 text-left transition-colors active:scale-[0.99]",
                             isCurrent
                               ? "border-[var(--border-nebula)] bg-[#0C1226]"
-                              : "border-[var(--border-subtle)] hover:border-white/25",
+                              : dest.featured
+                                ? "border-[#FDE047]/40 hover:border-[#FDE047]/70"
+                                : "border-[var(--border-subtle)] hover:border-white/25",
                           )}
                         >
                           <div className="flex min-w-0 items-center gap-3">
@@ -683,6 +732,11 @@ export function ExploreUniverseHub({
                                 <span className="font-display text-base font-bold text-white">
                                   {dest.label}
                                 </span>
+                                {dest.featured && (
+                                  <span className="rounded-full border border-[#FDE047]/40 bg-[#FDE047]/15 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#FDE047]">
+                                    Featured 3D
+                                  </span>
+                                )}
                                 {isCurrent && (
                                   <span className="rounded-full border border-white/15 bg-white/[0.08] px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-white">
                                     Active

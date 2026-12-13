@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Lock, Orbit, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Lock, Orbit, Search, X } from "lucide-react";
+import { FESTIVAL_CONFIG } from "@/data/festival";
 import { COSMIC_EASE } from "@/lib/motion";
 import {
   COSMIC_DESTINATIONS,
@@ -158,15 +159,25 @@ export function MobileNav({
               </button>
             </div>
 
-            {/* 5 Primary Destination Links */}
+            {/* Primary Destination Links */}
             <nav
               data-modal-scroll="true"
               aria-label="Mobile destination navigation"
               className="relative z-10 mt-5 flex-1 overflow-y-auto overscroll-contain"
             >
               <ul className="space-y-1.5">
-                {COSMIC_DESTINATIONS.map((dest, index) => {
-                  const isActive = isRouteActive(pathname, dest.href);
+                {[
+                  COSMIC_DESTINATIONS[0],
+                  {
+                    id: "star-birth" as const,
+                    label: "Star Birth",
+                    cosmicName: "3D Stellar Nursery",
+                    href: "/#star-birth",
+                  },
+                  ...COSMIC_DESTINATIONS.slice(1),
+                ].map((dest, index) => {
+                  const isActive =
+                    dest.id !== "star-birth" && isRouteActive(pathname, dest.href);
 
                   return (
                     <motion.li
@@ -252,24 +263,57 @@ export function MobileNav({
                 </span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setShowUnavailableNote((prev) => !prev)}
-                aria-expanded={showUnavailableNote}
-                className="focus-ring-nebula inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-orange)]/35 bg-[var(--accent-orange)]/10 px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-orange)]/18"
-              >
-                <Lock className="h-3.5 w-3.5 text-[var(--accent-orange)]" aria-hidden="true" />
-                <span>Register (Soon)</span>
-              </button>
-
-              {showUnavailableNote && (
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className="rounded-lg border border-[var(--accent-orange)]/30 bg-[var(--accent-orange)]/10 px-3 py-2 font-mono text-[11px] leading-relaxed text-[var(--text-primary)]"
+              {FESTIVAL_CONFIG.registration.state === "open" &&
+              FESTIVAL_CONFIG.registration.portalUrl ? (
+                <a
+                  href={FESTIVAL_CONFIG.registration.portalUrl}
+                  target={
+                    FESTIVAL_CONFIG.registration.portalUrl.startsWith("/")
+                      ? undefined
+                      : "_blank"
+                  }
+                  rel={
+                    FESTIVAL_CONFIG.registration.portalUrl.startsWith("/")
+                      ? undefined
+                      : "noopener noreferrer"
+                  }
+                  onClick={() => {
+                    unlockScrollRef.current?.();
+                    onClose();
+                  }}
+                  className="focus-ring-nebula inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-orange)]/60 bg-[var(--accent-orange)]/20 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-orange)]/30"
                 >
-                  {SITE_INFO.registrationNotice}
-                </p>
+                  <span>{FESTIVAL_CONFIG.registration.ctaLabel}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent-orange)]" aria-hidden="true" />
+                </a>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowUnavailableNote((prev) => !prev)}
+                    aria-expanded={showUnavailableNote}
+                    className="focus-ring-nebula inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-orange)]/35 bg-[var(--accent-orange)]/10 px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-orange)]/18"
+                  >
+                    <Lock className="h-3.5 w-3.5 text-[var(--accent-orange)]" aria-hidden="true" />
+                    <span>
+                      {FESTIVAL_CONFIG.registration.ctaLabel} (
+                      {FESTIVAL_CONFIG.registration.state === "closed"
+                        ? "Closed"
+                        : FESTIVAL_CONFIG.registration.badgeLabel}
+                      )
+                    </span>
+                  </button>
+
+                  {showUnavailableNote && (
+                    <p
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-lg border border-[var(--accent-orange)]/30 bg-[var(--accent-orange)]/10 px-3 py-2 font-mono text-[11px] leading-relaxed text-[var(--text-primary)]"
+                    >
+                      {FESTIVAL_CONFIG.registration.notice}
+                    </p>
+                  )}
+                </>
               )}
 
               <p className="pt-1 font-mono text-[10.5px] text-[var(--text-muted)]">

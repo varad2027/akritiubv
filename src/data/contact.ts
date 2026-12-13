@@ -1,3 +1,4 @@
+import { hasVerifiedContactInfo } from "@/data/festival";
 import type { FestivalContactConfig } from "@/types/contact";
 
 /**
@@ -5,6 +6,7 @@ import type { FestivalContactConfig } from "@/types/contact";
  * Populate email, phone, campus desk details, and social channels only when verified.
  */
 export const CONTACT_CONFIG: FestivalContactConfig = {
+  publishState: "unpublished",
   heading: "Establish Connection",
   subheading: "Every great collaboration begins with a conversation.",
   pendingTitle: "Contact Information Coming Soon",
@@ -13,6 +15,13 @@ export const CONTACT_CONFIG: FestivalContactConfig = {
   officialEmail: null,
   officialPhone: null,
   address: null,
+  deskHours: null,
   socialLinks: [],
   enquiryChannels: [],
 };
+
+export function hasConfirmedContact(
+  config: FestivalContactConfig = CONTACT_CONFIG,
+): boolean {
+  return hasVerifiedContactInfo(config);
+}

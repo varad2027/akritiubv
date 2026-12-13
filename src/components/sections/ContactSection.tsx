@@ -9,22 +9,16 @@ import {
 } from "lucide-react";
 import { Reveal, SectionReveal } from "@/components/motion/CosmicReveal";
 import { ContactTerminalPing } from "@/components/sections/ContactTerminalPing";
-import { CONTACT_CONFIG } from "@/data/contact";
+import { CONTACT_CONFIG, hasConfirmedContact } from "@/data/contact";
 import { SITE_INFO } from "@/lib/navigation";
 
 /**
  * Sector 10: Contact — Establish Connection.
- * Communication-terminal interface rendering verified mailto/tel/social
- * links only when confirmed, or an intentional pending state otherwise.
+ * Communication-terminal interface rendering verified mailto/tel/social/enquiry
+ * channels only when confirmed, or an intentional pending state otherwise.
  */
 export function ContactSection() {
-  const hasVerifiedContact = Boolean(
-    CONTACT_CONFIG.officialEmail ||
-      CONTACT_CONFIG.officialPhone ||
-      CONTACT_CONFIG.address ||
-      CONTACT_CONFIG.socialLinks.length > 0 ||
-      CONTACT_CONFIG.enquiryChannels.length > 0,
-  );
+  const hasVerifiedContact = hasConfirmedContact(CONTACT_CONFIG);
 
   return (
     <section
@@ -118,6 +112,50 @@ export function ContactSection() {
                   <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     {CONTACT_CONFIG.address}
                   </p>
+                  {CONTACT_CONFIG.deskHours && (
+                    <p className="mt-2 font-mono text-[11px] text-[var(--text-muted)]">
+                      {CONTACT_CONFIG.deskHours}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {CONTACT_CONFIG.enquiryChannels.length > 0 && (
+                <div className="nebula-surface rounded-2xl p-6 md:col-span-2 lg:col-span-3">
+                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--text-secondary)]">
+                    Enquiry Channels
+                  </h3>
+                  <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {CONTACT_CONFIG.enquiryChannels.map((channel) => (
+                      <div
+                        key={channel.id}
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[#05070E]/65 p-4"
+                      >
+                        <p className="font-display text-base font-semibold text-[var(--text-primary)]">
+                          {channel.title}
+                        </p>
+                        {channel.description && (
+                          <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                            {channel.description}
+                          </p>
+                        )}
+                        {channel.email && (
+                          <p className="mt-2.5 break-all font-mono text-xs text-[var(--accent-blue)]">
+                            <a href={`mailto:${channel.email}`} className="hover:underline">
+                              {channel.email}
+                            </a>
+                          </p>
+                        )}
+                        {channel.phone && (
+                          <p className="mt-1 font-mono text-xs text-[var(--text-primary)]">
+                            <a href={`tel:${channel.phone}`} className="hover:underline">
+                              {channel.phone}
+                            </a>
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 

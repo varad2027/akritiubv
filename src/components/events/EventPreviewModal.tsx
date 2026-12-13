@@ -13,10 +13,15 @@ import {
   Info,
   MapPin,
   Tag,
+  Users,
   X,
 } from "lucide-react";
 import { EventMotif } from "@/components/events/EventMotif";
 import { useUniverse } from "@/components/cosmic/UniverseContext";
+import {
+  hasAnyEventDetails,
+  hasConfirmedScheduleOrVenue,
+} from "@/data/events";
 import { COSMIC_EASE } from "@/lib/motion";
 import { lockDocumentScroll } from "@/lib/scrollLock";
 import type { FestivalEvent } from "@/types/event";
@@ -104,15 +109,15 @@ export function EventPreviewModal({ event, onClose }: EventPreviewModalProps) {
   const primary = event?.constellationPosition.accentColor ?? "#38BDF8";
   const secondary = event?.visualIdentity.secondaryColor ?? "#7C3AED";
   const hasScheduleOrVenue = Boolean(
-    event && (event.date || event.time || event.venue),
+    event && hasConfirmedScheduleOrVenue(event),
   );
-  const hasAnyOfficialDetails = Boolean(
-    event &&
-      (event.description ||
-        event.category ||
-        hasScheduleOrVenue ||
-        (event.rules && event.rules.length > 0)),
-  );
+  const hasAnyOfficialDetails = Boolean(event && hasAnyEventDetails(event));
+  const teamSizeLabel = event?.teamSize
+    ? event.teamSize.label ??
+      (event.teamSize.min === event.teamSize.max
+        ? `${event.teamSize.min} ${event.teamSize.min === 1 ? "Participant" : "Participants"}`
+        : `${event.teamSize.min}–${event.teamSize.max} Participants`)
+    : null;
 
   if (!isMounted) return null;
 
@@ -246,15 +251,37 @@ export function EventPreviewModal({ event, onClose }: EventPreviewModalProps) {
                 />
               </div>
 
-              {/* Official Description (only when supplied) */}
-              {event.description && (
-                <div className="space-y-1.5">
+              {/* Official Description & Summary Specs (only when supplied) */}
+              {(event.tagline || event.description || teamSizeLabel || event.eligibility) && (
+                <div className="space-y-2.5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
                     Overview
                   </p>
-                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {event.description}
-                  </p>
+                  {event.tagline && (
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                      {event.tagline}
+                    </p>
+                  )}
+                  {event.description && (
+                    <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {event.description}
+                    </p>
+                  )}
+                  {(teamSizeLabel || event.eligibility) && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {teamSizeLabel && (
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[#05070E]/65 px-2.5 py-1 font-mono text-[11px] text-[var(--text-primary)]">
+                          <Users className="h-3 w-3 text-[var(--accent-blue)]" aria-hidden="true" />
+                          {teamSizeLabel}
+                        </span>
+                      )}
+                      {event.eligibility && (
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[#05070E]/65 px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                          {event.eligibility}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 

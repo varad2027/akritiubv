@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { FooterSecretBeacon } from "@/components/layout/FooterSecretBeacon";
+import { FESTIVAL_CONFIG } from "@/data/festival";
+import { FESTIVAL_SCHEDULE } from "@/data/schedule";
 import { FOOTER_GROUPS, SITE_INFO } from "@/lib/navigation";
 
 /**
@@ -97,7 +99,10 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 sm:flex-row sm:items-center">
           <p className="text-xs text-[var(--text-muted)]">
-            {SITE_INFO.name} — {SITE_INFO.institution}. Official details marked TBA pending confirmation.
+            {FESTIVAL_CONFIG.dates.state === "published" &&
+            FESTIVAL_SCHEDULE.publishState === "published"
+              ? `${SITE_INFO.name} — ${SITE_INFO.institution}.`
+              : `${SITE_INFO.name} — ${SITE_INFO.institution}. Official details marked TBA pending confirmation.`}
           </p>
           <p className="font-mono text-[11px] text-[var(--text-muted)]">
             {SITE_INFO.name} {"//"} {SITE_INFO.theme} — {SITE_INFO.institution}

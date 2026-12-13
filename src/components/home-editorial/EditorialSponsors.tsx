@@ -6,24 +6,27 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
 import { Reveal, useSafeReducedMotion } from "@/components/motion/CosmicReveal";
-import { SPONSORS_CONFIG } from "@/data/sponsors";
+import { hasConfirmedSponsors, SPONSORS_CONFIG } from "@/data/sponsors";
 import { COSMIC_EASE } from "@/lib/motion";
 
 const ALLIANCE_TRACKS = [
   {
     code: "TIER 01",
+    trackId: "orbit-1" as const,
     orbitColor: "#38BDF8",
     title: "Title & Principal Alliances",
     status: "Awaiting Confirmation",
   },
   {
     code: "TIER 02",
+    trackId: "orbit-2" as const,
     orbitColor: "#A855F7",
     title: "Technical & Knowledge Partners",
     status: "Awaiting Confirmation",
   },
   {
     code: "TIER 03",
+    trackId: "orbit-3" as const,
     orbitColor: "#F97316",
     title: "Ecosystem & Campus Collaborators",
     status: "Awaiting Confirmation",
@@ -32,13 +35,14 @@ const ALLIANCE_TRACKS = [
 
 /**
  * Sponsors Chapter (`#home-sponsors`) — Alliances in Formation.
- * Features staggered track entrances paired with honest `SPONSORS_CONFIG`
- * disclosures and direct pathways to partnership inquiries.
+ * Displays confirmed partners automatically when populated in `SPONSORS_CONFIG.items`,
+ * or preserves honest pending disclosures otherwise.
  */
 export function EditorialSponsors() {
   const shouldReduceMotion = useSafeReducedMotion();
   const { navigateWithWarp } = usePageTransition();
   const [hoveredTier, setHoveredTier] = useState<string | null>(null);
+  const hasSponsors = hasConfirmedSponsors(SPONSORS_CONFIG);
 
   const handleWarpClick = (
     href: string,
@@ -76,13 +80,20 @@ export function EditorialSponsors() {
                 id="editorial-sponsors-heading"
                 className="font-display text-3xl font-bold tracking-[-0.025em] text-[#F5F6FA] sm:text-4xl"
               >
-                {SPONSORS_CONFIG.heading}:{" "}
-                <span className="font-medium text-[#B4C0D3]">
-                  {SPONSORS_CONFIG.pendingTitle}
-                </span>
+                {SPONSORS_CONFIG.heading}
+                {!hasSponsors && (
+                  <>
+                    :{" "}
+                    <span className="font-medium text-[#B4C0D3]">
+                      {SPONSORS_CONFIG.pendingTitle}
+                    </span>
+                  </>
+                )}
               </h2>
               <p className="text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
-                {SPONSORS_CONFIG.subheading} {SPONSORS_CONFIG.pendingMessage}
+                {hasSponsors
+                  ? `${SPONSORS_CONFIG.subheading} Supporting AKRITI 4.0 across ${SPONSORS_CONFIG.items.length} confirmed alliances.`
+                  : `${SPONSORS_CONFIG.subheading} ${SPONSORS_CONFIG.pendingMessage}`}
               </p>
             </div>
 
@@ -158,7 +169,53 @@ export function EditorialSponsors() {
             </div>
 
             <div className="divide-y divide-white/[0.08]">
-              {ALLIANCE_TRACKS.map((track, idx) => (
+              {hasSponsors
+                ? SPONSORS_CONFIG.items.slice(0, 4).map((sponsor, idx) => {
+                    const orbitColor =
+                      ALLIANCE_TRACKS[idx % ALLIANCE_TRACKS.length].orbitColor;
+                    const tierCode = `ALLY ${String(idx + 1).padStart(2, "0")}`;
+                    return (
+                      <motion.div
+                        key={sponsor.id}
+                        initial={
+                          shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: 18 }
+                        }
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true, amount: 0.25 }}
+                        transition={{
+                          duration: 0.45,
+                          delay: shouldReduceMotion ? 0 : idx * 0.08,
+                          ease: COSMIC_EASE,
+                        }}
+                        onMouseEnter={() => setHoveredTier(tierCode)}
+                        onMouseLeave={() => setHoveredTier(null)}
+                        className="group flex flex-col justify-between gap-2 px-3 py-5 transition-colors hover:bg-white/[0.03] sm:flex-row sm:items-center sm:px-4"
+                      >
+                        <div className="flex items-center gap-3.5">
+                          <span
+                            aria-hidden="true"
+                            className="h-2.5 w-2.5 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-125"
+                            style={{ backgroundColor: orbitColor }}
+                          />
+                          <div>
+                            <span
+                              className="font-mono text-[10px] tracking-[0.18em] transition-colors"
+                              style={{ color: orbitColor }}
+                            >
+                              {sponsor.tier ?? tierCode}
+                            </span>
+                            <h3 className="mt-0.5 font-display text-base font-semibold text-[#F5F6FA]">
+                              {sponsor.name}
+                            </h3>
+                          </div>
+                        </div>
+                        <span className="self-start rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#CBD5E1] sm:self-center">
+                          Confirmed Partner
+                        </span>
+                      </motion.div>
+                    );
+                  })
+                : ALLIANCE_TRACKS.map((track, idx) => (
                 <motion.div
                   key={track.code}
                   initial={

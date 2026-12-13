@@ -7,6 +7,7 @@ import { EditorialHero } from "@/components/home-editorial/EditorialHero";
 import { EditorialSponsors } from "@/components/home-editorial/EditorialSponsors";
 import { EditorialTeam } from "@/components/home-editorial/EditorialTeam";
 import { MissionFlightTracker } from "@/components/home-editorial/MissionFlightTracker";
+import { StarBirthExperienceSection } from "@/components/star-birth/StarBirthExperienceSection";
 import { SITE_INFO } from "@/lib/navigation";
 
 export const metadata: Metadata = {
@@ -26,6 +27,8 @@ export default function HomePage() {
     <>
       <MissionFlightTracker />
       <EditorialHero />
+      <CosmicSectionConduit variant="archive-to-constellation" />
+      <StarBirthExperienceSection />
       <CosmicSectionConduit variant="constellation-to-universe" />
       <EditorialEvents />
       <CosmicSectionConduit variant="lab-to-orbit" />

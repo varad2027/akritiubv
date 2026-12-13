@@ -9,6 +9,7 @@ import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
 import { EventMotif } from "@/components/events/EventMotif";
 import { Reveal, useSafeReducedMotion } from "@/components/motion/CosmicReveal";
 import { CONFIRMED_EVENTS } from "@/data/events";
+import { FESTIVAL_SCHEDULE } from "@/data/schedule";
 import { SITE_INFO } from "@/lib/navigation";
 import type { EventMotifId, FestivalEvent } from "@/types/event";
 
@@ -633,7 +634,9 @@ export function EditorialEvents() {
                 Eight Worlds of Discovery
               </h2>
               <p className="text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
-                Radiating outward from the newly born star at {SITE_INFO.institution}, eight confirmed destinations form the living {SITE_INFO.name} planetary system. Select any destination to explore its dedicated page; schedules, rules, and venues remain TBA pending release.
+                {FESTIVAL_SCHEDULE.publishState === "published"
+                  ? `Radiating outward from the newly born star at ${SITE_INFO.institution}, all ${CONFIRMED_EVENTS.length} confirmed destinations form the ${SITE_INFO.name} planetary system. Select any destination to view confirmed schedules, rules, and venues.`
+                  : `Radiating outward from the newly born star at ${SITE_INFO.institution}, eight confirmed destinations form the living ${SITE_INFO.name} planetary system. Select any destination to explore its dedicated page; schedules, rules, and venues remain TBA pending release.`}
               </p>
             </div>
 

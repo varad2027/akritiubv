@@ -1,4 +1,6 @@
-export type RegistrationStatus = "unavailable" | "open" | "closed";
+import type { PublicationState, RegistrationStatus } from "@/types/festival";
+
+export type { RegistrationStatus };
 
 export type LabelPlacement = "top" | "bottom" | "left" | "right";
 
@@ -30,21 +32,70 @@ export interface EventVisualIdentity {
   secondaryColor: string;
 }
 
-export interface FestivalEvent {
+export interface EventTeamSize {
+  min: number;
+  max: number;
+  label?: string | null;
+}
+
+export interface EventRound {
+  title: string;
+  description: string;
+}
+
+export interface EventFaq {
+  question: string;
+  answer: string;
+}
+
+export interface EventCoordinator {
+  name: string;
+  role?: string | null;
+  phone?: string | null;
+  email?: string | null;
+}
+
+/**
+ * Intrinsic operational definition for an event stored in the events catalog.
+ * Schedule fields (`date`, `time`, `venue`, `dayLabel`, `scheduleStatus`) are
+ * joined automatically from `FESTIVAL_SCHEDULE` in `src/data/schedule.ts`.
+ */
+export interface BaseFestivalEvent {
   id: string;
   slug: string;
   code: string;
   name: string;
+  tagline?: string | null;
   description: string | null;
   category: string | null;
-  date: string | null;
-  time: string | null;
-  venue: string | null;
+  publicationState?: PublicationState;
+  eligibility?: string | null;
+  teamSize?: EventTeamSize | null;
+  registrationFee?: string | null;
+  registrationDeadline?: string | null;
+  registrationRequirements?: readonly string[] | null;
   rules: readonly string[] | null;
+  rounds?: readonly EventRound[] | null;
+  prizes?: readonly string[] | null;
+  certificates?: string | null;
+  faqs?: readonly EventFaq[] | null;
+  coordinators?: readonly EventCoordinator[] | null;
   registrationStatus: RegistrationStatus;
   registrationUrl: string | null;
   constellationPosition: ConstellationNodeStyle;
   visualIdentity: EventVisualIdentity;
+}
+
+/**
+ * Fully resolved event record consumed across UI components, with date/time/venue
+ * hydrated from the single canonical schedule source (`FESTIVAL_SCHEDULE`).
+ */
+export interface FestivalEvent extends BaseFestivalEvent {
+  date: string | null;
+  time: string | null;
+  venue: string | null;
+  dayLabel?: string | null;
+  scheduleStatus?: "pending" | "confirmed";
 }
 
 export interface CentralStarNode {

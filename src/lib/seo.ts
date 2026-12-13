@@ -1,2 +1,3 @@
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { FESTIVAL_CONFIG } from "@/data/festival";
+
+export const SITE_URL = FESTIVAL_CONFIG.siteUrl;

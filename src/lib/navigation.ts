@@ -1,3 +1,10 @@
+import { CONTACT_CONFIG, hasConfirmedContact } from "@/data/contact";
+import {
+  FESTIVAL_CONFIG,
+  getFestivalDatesDisplay,
+  getFestivalVenueDisplay,
+} from "@/data/festival";
+
 export type DestinationId =
   | "home"
   | "events"
@@ -37,6 +44,15 @@ export interface SectorCommandItem {
 }
 
 export const COMMAND_SECTION_ITEMS: readonly SectorCommandItem[] = [
+  {
+    id: "cmd-star-birth",
+    label: "Star Birth — 3D Stellar Nursery",
+    category: "Section",
+    description: "Interactive 6-stage 3D journey from molecular cloud to newborn star",
+    href: "/#star-birth",
+    accentColor: "#38BDF8",
+    keywords: "star birth nursery molecular cloud protostar fusion jets 3d",
+  },
   {
     id: "cmd-constellation",
     label: "Constellation Explorer",
@@ -121,22 +137,25 @@ export const COMMAND_SECTION_ITEMS: readonly SectorCommandItem[] = [
 ] as const;
 
 export const SITE_INFO = {
-  name: "AKRITI 4.0",
-  theme: "NEBULA GENESIS",
-  creativeDirection: "STELLAR BIRTH",
-  institution: "ICT MARJ",
-  tagline: "THE BIRTH OF INNOVATION",
-  subtitle:
-    "Where science, engineering, creativity and technology converge at AKRITI 4.0, the technical festival of ICT MARJ.",
-  datesLabel: "DATES: TBA",
-  venueLabel: "ICT MARJ CAMPUS // VENUE DETAILS TBA",
-  contactStatusLabel: "Contact: Official Details Coming Soon",
-  registrationNotice:
-    "Registration is currently unavailable. Official registration will open once official dates and backend integration are active.",
+  name: FESTIVAL_CONFIG.name,
+  editionLabel: FESTIVAL_CONFIG.editionLabel,
+  theme: FESTIVAL_CONFIG.theme,
+  creativeDirection: FESTIVAL_CONFIG.creativeDirection,
+  institution: FESTIVAL_CONFIG.institution,
+  tagline: FESTIVAL_CONFIG.tagline,
+  subtitle: FESTIVAL_CONFIG.subtitle,
+  datesLabel: getFestivalDatesDisplay(FESTIVAL_CONFIG),
+  venueLabel: getFestivalVenueDisplay(FESTIVAL_CONFIG),
+  contactStatusLabel: hasConfirmedContact(CONTACT_CONFIG)
+    ? FESTIVAL_CONFIG.contactOnlineLabel
+    : FESTIVAL_CONFIG.contactPendingLabel,
+  registrationNotice: FESTIVAL_CONFIG.registration.notice,
+  registrationState: FESTIVAL_CONFIG.registration.state,
 } as const;
 
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   { id: "home", label: "Home", href: "/" },
+  { id: "star-birth", label: "Star Birth", href: "/#star-birth" },
   { id: "events", label: "Events", href: "/events" },
   { id: "experiences", label: "Experiences", href: "/experiences" },
   { id: "universe", label: "Universe", href: "/universe" },
@@ -208,6 +227,7 @@ export const COSMIC_DESTINATIONS: readonly CosmicDestination[] = [
 
 export const LEGACY_HASH_TO_ROUTE: Record<string, string> = {
   hero: "/",
+  "star-birth": "/#star-birth",
   constellation: "/events#constellation",
   events: "/events#events",
   schedule: "/events#schedule",
@@ -222,6 +242,7 @@ export const LEGACY_HASH_TO_ROUTE: Record<string, string> = {
 
 export const ALL_SECTION_ITEMS: readonly NavItem[] = [
   { id: "hero", label: "Hero", href: "/#hero" },
+  { id: "star-birth", label: "Star Birth", href: "/#star-birth" },
   { id: "home-events", label: "Events Overview", href: "/#home-events" },
   { id: "home-experiences", label: "Experiences Overview", href: "/#home-experiences" },
   { id: "home-about", label: "About AKRITI", href: "/#home-about" },
@@ -242,6 +263,7 @@ export const ALL_SECTION_ITEMS: readonly NavItem[] = [
 export const FOOTER_GROUPS = {
   navigation: [
     { label: "Home — Stellar Birth", href: "/" },
+    { label: "3D Star Birth Experience", href: "/#star-birth" },
     { label: "Constellation Map", href: "/events#constellation" },
     { label: "Event Discovery", href: "/events#events" },
     { label: "Mission Control", href: "/events#schedule" },

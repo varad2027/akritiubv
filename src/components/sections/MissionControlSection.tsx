@@ -12,6 +12,7 @@ import { CalendarClock, Radio, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/motion/CosmicReveal";
 import { MissionTimelineNode } from "@/components/schedule/MissionTimelineNode";
 import { CONFIRMED_EVENTS } from "@/data/events";
+import { FESTIVAL_CONFIG } from "@/data/festival";
 import {
   FESTIVAL_SCHEDULE,
   resolveMissionControlEntries,
@@ -213,6 +214,32 @@ export function MissionControlSection({
               )}
             </div>
           </div>
+
+          {FESTIVAL_CONFIG.milestonesState !== "unpublished" &&
+            FESTIVAL_CONFIG.milestones.length > 0 && (
+              <div className="nebula-surface mb-10 rounded-2xl p-5 sm:p-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--accent-blue)]">
+                  Important Dates &amp; Festival Milestones
+                </p>
+                <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {FESTIVAL_CONFIG.milestones.map((ms) => (
+                    <div
+                      key={ms.id}
+                      className="rounded-xl border border-[var(--border-subtle)] bg-[#05070E]/60 p-3.5"
+                    >
+                      <dt className="text-sm font-semibold text-[var(--text-primary)]">
+                        {ms.label}
+                      </dt>
+                      <dd className="mt-1 font-mono text-xs text-[var(--accent-orange)]">
+                        {[ms.dateLabel ?? "TBA", ms.timeLabel]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
         </Reveal>
 
         {/* Connected Cosmic Timeline */}
