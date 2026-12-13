@@ -3,7 +3,13 @@
 import { useId, type MouseEvent } from "react";
 import { useUniverse } from "@/components/cosmic/UniverseContext";
 
-export type LaunchVisualPhase = "pad" | "charging" | "liftoff" | "orbit";
+export type LaunchVisualPhase =
+  | "pad"
+  | "charging"
+  | "ignition"
+  | "liftoff"
+  | "atmospheric"
+  | "orbit";
 
 interface SpacecraftLaunchVisualProps {
   phase: LaunchVisualPhase;
@@ -47,29 +53,36 @@ export function SpacecraftLaunchVisual({
 
   const clampedCharge = Math.max(0, Math.min(1, charge));
   const isCharging = phase === "charging";
+  const isIgnition = phase === "ignition";
   const isLiftoff = phase === "liftoff";
+  const isAtmospheric = phase === "atmospheric";
   const isOrbit = phase === "orbit";
 
-  // Clamp retraction opens progressively during final charge threshold or immediately on liftoff
-  const clampOpenDeg = isLiftoff
-    ? 44
-    : isCharging && clampedCharge > 0.45
-      ? ((clampedCharge - 0.45) / 0.55) * 32
-      : 0;
+  // Hold-down clamps release cleanly during ignition -> liftoff transition
+  const clampOpenDeg =
+    isLiftoff || isAtmospheric
+      ? 48
+      : isIgnition
+        ? 28
+        : isCharging && clampedCharge > 0.45
+          ? ((clampedCharge - 0.45) / 0.55) * 20
+          : 0;
 
-  // Engine glow intensity ramps from idle pilot standby -> full supersonic thrust
-  const thrustPower = isLiftoff
+  // Engine glow intensity ramps from standby -> charging -> full hold-down ignition blast -> liftoff -> atmospheric
+  const thrustPower = isLiftoff || isAtmospheric
     ? 1
-    : isCharging
-      ? 0.12 + clampedCharge * 0.88
-      : isOrbit
-        ? 0.34
-        : 0.08;
+    : isIgnition
+      ? 0.98
+      : isCharging
+        ? 0.14 + clampedCharge * 0.78
+        : isOrbit
+          ? 0.42
+          : 0.08;
 
-  // High-frequency engine tremor while charging near ignition (disabled under reduced motion)
+  // High-frequency engine tremor during charging (pure prop calculation) or ignition CSS class
   const microVibration =
     !shouldReduceMotion && isCharging && clampedCharge > 0.15
-      ? Math.sin(clampedCharge * 94) * (0.4 + clampedCharge * 2.2)
+      ? Math.sin(clampedCharge * 94) * (0.4 + clampedCharge * 2.4)
       : 0;
 
   const handleAstronautClick = (e: MouseEvent<HTMLButtonElement>) => {
@@ -93,7 +106,9 @@ export function SpacecraftLaunchVisual({
 
   return (
     <div
-      className={`relative select-none ${className}`}
+      className={`relative select-none ${
+        !shouldReduceMotion && isIgnition ? "animate-engine-rumble" : ""
+      } ${className}`}
       style={{
         transform:
           microVibration !== 0
@@ -101,18 +116,115 @@ export function SpacecraftLaunchVisual({
             : undefined,
       }}
     >
-      {/* Dynamic Launch Floodlights & Under-Nozzle Trench Bloom (Pad + Liftoff) */}
-      {!isOrbit && (
+      {/* Dynamic Launch Floodlights & Under-Nozzle Trench Bloom (Pad + Charging + Ignition + Liftoff) */}
+      {!isOrbit && !isAtmospheric && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-4 mx-auto h-56 w-80 rounded-full blur-3xl transition-opacity duration-200"
+          className="pointer-events-none absolute inset-x-[-20%] bottom-1 mx-auto h-72 rounded-full blur-3xl transition-opacity duration-200"
           style={{
-            opacity: isLiftoff ? 0.96 : 0.2 + clampedCharge * 0.72,
-            background: isLiftoff
-              ? "radial-gradient(ellipse 75% 65% at 54% 72%, rgba(255,251,235,0.78) 0%, rgba(249,115,22,0.64) 28%, rgba(168,85,247,0.34) 55%, transparent 78%)"
-              : "radial-gradient(ellipse 70% 60% at 54% 78%, rgba(251,146,60,0.48) 0%, rgba(56,189,248,0.28) 44%, transparent 76%)",
+            opacity: isLiftoff || isIgnition ? 1 : 0.24 + clampedCharge * 0.72,
+            background: isLiftoff || isIgnition
+              ? "radial-gradient(ellipse 85% 70% at 52% 68%, rgba(255,254,244,0.96) 0%, rgba(249,115,22,0.85) 26%, rgba(56,189,248,0.48) 52%, rgba(168,85,247,0.34) 70%, transparent 86%)"
+              : "radial-gradient(ellipse 72% 62% at 54% 78%, rgba(251,146,60,0.48) 0%, rgba(56,189,248,0.28) 44%, transparent 76%)",
           }}
         />
+      )}
+
+      {/* Multi-Stage Ignition White-Hot Flash & Staggered Concentric Shockwaves */}
+      {isIgnition && !shouldReduceMotion && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 flex items-end justify-center overflow-visible pb-12"
+        >
+          {/* Peak white-hot core detonation */}
+          <span
+            className="animate-pad-flash absolute bottom-8 h-64 w-64 rounded-full blur-2xl mix-blend-screen"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(254,243,199,0.86) 28%, rgba(249,115,22,0.62) 54%, rgba(56,189,248,0.32) 76%, transparent 90%)",
+            }}
+          />
+          {/* Inner diffused thermal shockwave halo (blurred, never a crisp thin outline) */}
+          <span
+            className="animate-blast-shockwave absolute bottom-4 h-52 w-52 rounded-full blur-[2px]"
+            style={{
+              background:
+                "radial-gradient(circle, transparent 58%, rgba(255,247,237,0.72) 76%, rgba(251,146,60,0.52) 88%, transparent 100%)",
+            }}
+          />
+          {/* Staggered outer atmospheric compression wave */}
+          <span
+            className="animate-blast-shockwave absolute bottom-4 h-56 w-56 rounded-full blur-[3px]"
+            style={{
+              animationDelay: "130ms",
+              background:
+                "radial-gradient(circle, transparent 64%, rgba(56,189,248,0.46) 80%, rgba(168,85,247,0.36) 92%, transparent 100%)",
+            }}
+          />
+          {/* Horizontal trench deflection shockwave across the launch apron */}
+          <span
+            className="animate-blast-shockwave-ground absolute bottom-3 h-20 w-64 rounded-full blur-md"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, rgba(255,251,235,0.88) 0%, rgba(249,115,22,0.58) 52%, transparent 88%)",
+            }}
+          />
+        </div>
+      )}
+
+      {/* Dense Multi-Layer Volumetric Lateral Smoke & Exhaust Billows */}
+      {(isIgnition || isLiftoff) && !shouldReduceMotion && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[-16%] bottom-3 z-10 flex items-center justify-center overflow-visible"
+        >
+          <span
+            className="animate-smoke-left absolute bottom-0 h-20 w-36 rounded-full blur-lg"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(255,251,235,0.88) 0%, rgba(251,146,60,0.58) 42%, rgba(148,163,184,0.28) 72%, transparent 92%)",
+            }}
+          />
+          <span
+            className="animate-smoke-left absolute bottom-2 h-24 w-44 rounded-full blur-xl"
+            style={{
+              animationDelay: "0.28s",
+              background:
+                "radial-gradient(circle, rgba(226,232,240,0.66) 0%, rgba(56,189,248,0.28) 54%, transparent 90%)",
+            }}
+          />
+          <span
+            className="animate-smoke-left absolute bottom-4 h-28 w-44 rounded-full blur-2xl"
+            style={{
+              animationDelay: "0.56s",
+              background:
+                "radial-gradient(circle, rgba(249,115,22,0.42) 0%, rgba(168,85,247,0.2) 55%, transparent 90%)",
+            }}
+          />
+          <span
+            className="animate-smoke-right absolute bottom-0 h-20 w-36 rounded-full blur-lg"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(255,251,235,0.88) 0%, rgba(249,115,22,0.58) 42%, rgba(168,85,247,0.28) 72%, transparent 92%)",
+            }}
+          />
+          <span
+            className="animate-smoke-right absolute bottom-2 h-24 w-44 rounded-full blur-xl"
+            style={{
+              animationDelay: "0.32s",
+              background:
+                "radial-gradient(circle, rgba(226,232,240,0.66) 0%, rgba(168,85,247,0.28) 54%, transparent 90%)",
+            }}
+          />
+          <span
+            className="animate-smoke-right absolute bottom-4 h-28 w-44 rounded-full blur-2xl"
+            style={{
+              animationDelay: "0.6s",
+              background:
+                "radial-gradient(circle, rgba(251,146,60,0.42) 0%, rgba(56,189,248,0.22) 55%, transparent 90%)",
+            }}
+          />
+        </div>
       )}
 
       {/* Cryo Atmospheric Vapor Streams billowing horizontally at deck level */}
@@ -140,7 +252,7 @@ export function SpacecraftLaunchVisual({
       )}
 
       {/* Hidden Easter Egg: EVA Astronaut on Gantry Catwalk */}
-      {!isOrbit && !isLiftoff && (
+      {!isOrbit && !isLiftoff && !isAtmospheric && (
         <button
           type="button"
           onClick={handleAstronautClick}
@@ -229,23 +341,43 @@ export function SpacecraftLaunchVisual({
             <stop offset="72%" stopColor="#38BDF8" stopOpacity="0.22" />
             <stop offset="100%" stopColor="#05070E" stopOpacity="0" />
           </radialGradient>
+
+          <linearGradient id={`${deckBlastGrad}-horizon`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#080D1D" stopOpacity="0.96" />
+            <stop offset="65%" stopColor="#050812" stopOpacity="0.72" />
+            <stop offset="100%" stopColor="#03050C" stopOpacity="0" />
+          </linearGradient>
         </defs>
 
-        {/* ========== LAUNCH COMPLEX ARCHITECTURE (Fades cleanly for Orbit) ========== */}
+        {/* ========== LAUNCH COMPLEX ARCHITECTURE (Fades & drops swiftly for Liftoff -> cleared in Atmosphere/Orbit) ========== */}
         <g
-          className="transition-all duration-700"
+          className="transition-all duration-1000 ease-in"
           style={{
-            opacity: isOrbit ? 0 : isLiftoff ? 0.16 : 1,
-            transform: isLiftoff ? "translateY(110px)" : "translateY(0px)",
+            opacity: isOrbit || isAtmospheric ? 0 : isLiftoff ? 0.08 : 1,
+            transform: isOrbit || isAtmospheric
+              ? "translateY(340px)"
+              : isLiftoff
+                ? "translateY(260px)"
+                : "translateY(0px)",
           }}
         >
-          {/* Planetary Horizon Silhouette */}
+          {/* Seamless Gradient-Fading Launch Horizon Deck (top ridge glow, zero sharp side/bottom edges) */}
           <path
-            d="M 10 388 Q 180 356 350 388 L 350 430 L 10 430 Z"
-            fill="#070C1A"
-            stroke="rgba(56,189,248,0.22)"
-            strokeWidth="1"
+            d="M -220 390 Q 180 356 580 390 L 580 470 L -220 470 Z"
+            fill={`url(#${deckBlastGrad}-horizon)`}
           />
+          <path
+            d="M -220 390 Q 180 356 580 390"
+            fill="none"
+            stroke="rgba(56,189,248,0.28)"
+            strokeWidth="1.2"
+          />
+          {/* Perimeter Lightning Arrestor Mast (Right) */}
+          <g stroke="rgba(148,163,184,0.28)" strokeWidth="1">
+            <line x1="308" y1="368" x2="314" y2="148" />
+            <line x1="322" y1="368" x2="314" y2="148" />
+            <circle cx="314" cy="146" r="2.2" fill={isCharging || isIgnition ? "#F97316" : "#38BDF8"} />
+          </g>
 
           {/* Volumetric Searchlight Beams Sweeping Rocket Hull */}
           <g style={{ opacity: 0.28 + clampedCharge * 0.65 }}>
@@ -263,9 +395,19 @@ export function SpacecraftLaunchVisual({
             stroke="rgba(148,163,184,0.34)"
             strokeWidth="1"
           />
-          {/* Tower Diagonal Cross-Braces */}
+          {/* Tower Diagonal Cross-Braces with Dynamic Engine Bounce Lighting */}
           {[96, 134, 172, 210, 248, 286, 324].map((yPos) => (
-            <g key={yPos} stroke="rgba(148,163,184,0.26)" strokeWidth="0.9">
+            <g
+              key={yPos}
+              stroke={
+                isIgnition || isLiftoff
+                  ? yPos >= 248
+                    ? "rgba(251,146,60,0.72)"
+                    : "rgba(56,189,248,0.48)"
+                  : "rgba(148,163,184,0.26)"
+              }
+              strokeWidth="0.9"
+            >
               <line x1="60" y1={yPos} x2="98" y2={yPos + 34} />
               <line x1="98" y1={yPos} x2="60" y2={yPos + 34} />
               <line x1="56" y1={yPos} x2="104" y2={yPos} strokeOpacity="0.45" />
@@ -369,17 +511,36 @@ export function SpacecraftLaunchVisual({
 
         {/* ========== AKRITI-IV MULTI-STAGE SPACECRAFT ========== */}
         <g
-          className="transition-transform duration-700"
+          className={`transition-transform duration-700 ${
+            !shouldReduceMotion && (isIgnition || isLiftoff) ? "animate-heat-shimmer" : ""
+          }`}
           style={{
-            transform: isLiftoff ? "translateY(-14px)" : "translateY(0px)",
+            transform: isLiftoff
+              ? "translateY(-22px)"
+              : isAtmospheric
+                ? "translateY(-10px) rotate(-9deg)"
+                : "translateY(0px)",
+            transformOrigin: "196px 200px",
           }}
         >
-          {/* Supersonic Plume & Engine Exhaust Ignition (Pad Charge -> Liftoff -> Orbit Ion Wake) */}
+          {/* Atmospheric Mach Compression Cone During Stratospheric Ascent */}
+          {isAtmospheric && !shouldReduceMotion && (
+            <path
+              d="M 122 146 Q 196 4 270 146"
+              fill="none"
+              stroke="#38BDF8"
+              strokeOpacity="0.62"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          )}
+
+          {/* Supersonic Plume & Engine Exhaust Ignition (Pad Charge -> Ignition -> Liftoff -> Atmospheric -> Orbit Ion Wake) */}
           <g
-            className={!shouldReduceMotion && (isCharging || isLiftoff) ? "animate-plume-flicker" : undefined}
+            className={!shouldReduceMotion && (isCharging || isIgnition || isLiftoff || isAtmospheric) ? "animate-plume-flicker" : undefined}
             style={{
-              opacity: isOrbit ? 0.56 : thrustPower,
-              transform: `scale(${(0.45 + thrustPower * 0.72).toFixed(2)})`,
+              opacity: isOrbit ? 0.62 : thrustPower,
+              transform: `scaleY(${(isLiftoff || isAtmospheric ? 1.85 : isIgnition ? 1.56 : 0.45 + thrustPower * 0.78).toFixed(2)}) scaleX(${(isIgnition ? 1.26 : isAtmospheric ? 1.08 : 0.72 + thrustPower * 0.35).toFixed(2)})`,
               transformOrigin: "196px 310px",
             }}
           >

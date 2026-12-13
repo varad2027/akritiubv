@@ -88,20 +88,21 @@ export function EditorialAbout() {
       ref={sectionRef}
       id="home-about"
       aria-labelledby="editorial-about-heading"
-      className="section-anchor relative z-10 border-t border-white/[0.08] bg-gradient-to-b from-[#070A14]/76 via-[#080B16]/76 to-[#070913]/76 px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28"
+      className="section-anchor relative z-10 border-t border-white/[0.06] bg-gradient-to-b from-[#070A14]/54 via-[#060914]/50 to-[#070913]/54 px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-        {/* Left: Interactive Scroll-Scaled Astronomical Crest */}
-        <motion.div
-          style={
-            shouldReduceMotion
-              ? undefined
-              : { scale: crestScale, rotate: crestRotate }
-          }
-          transition={{ duration: 0.4, ease: COSMIC_EASE }}
-          className="lg:col-span-5"
-        >
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0A0E1B]/88 p-6 backdrop-blur-md sm:p-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+        {/* Left: Open Floating Astronomical Astrolabe Dial (Unboxed for Organic Flow) */}
+        <div className="lg:col-span-5">
+          <div className="relative flex flex-col items-center p-2 sm:p-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-4 -z-10 rounded-full blur-3xl opacity-65"
+              style={{
+                background: eclipsed
+                  ? "radial-gradient(circle, rgba(249,115,22,0.22) 0%, rgba(124,58,237,0.16) 52%, transparent 78%)"
+                  : "radial-gradient(circle, rgba(56,189,248,0.16) 0%, rgba(168,85,247,0.14) 52%, transparent 78%)",
+              }}
+            />
             {/* Hidden Signal Easter Egg #2: Orbiting Anomaly Beacon Button (valid sibling button) */}
             <button
               type="button"
@@ -109,7 +110,7 @@ export function EditorialAbout() {
               aria-pressed={signalDecoded}
               aria-label="Decode orbiting genesis anomaly beacon"
               title="Orbiting Genesis Anomaly"
-              className="focus-ring-nebula group/sig absolute right-8 top-8 z-20 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer"
+              className="focus-ring-nebula group/sig absolute right-6 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer"
             >
               <span
                 aria-hidden="true"
@@ -126,17 +127,21 @@ export function EditorialAbout() {
               onClick={handleToggleEclipse}
               aria-pressed={eclipsed}
               aria-label="Calibrate AKRITI 4.0 Astronomical Crest"
-              className={`focus-ring-nebula group relative flex w-full flex-col items-center justify-center rounded-xl border py-8 transition-all duration-500 cursor-pointer ${
-                eclipsed
-                  ? "border-[#F97316]/40 bg-[#0D0A16]"
-                  : "border-white/[0.06] bg-[#060812] hover:border-white/20"
-              }`}
+              className="focus-ring-nebula group relative flex w-full flex-col items-center justify-center rounded-full py-6 transition-all duration-500 cursor-pointer"
             >
-              <svg
-                viewBox="0 0 220 220"
-                aria-hidden="true"
-                className="h-44 w-44 sm:h-48 sm:w-48"
+              <motion.div
+                style={
+                  shouldReduceMotion
+                    ? undefined
+                    : { scale: crestScale, rotate: crestRotate }
+                }
+                transition={{ duration: 0.4, ease: COSMIC_EASE }}
               >
+                <svg
+                  viewBox="0 0 220 220"
+                  aria-hidden="true"
+                  className="h-44 w-44 sm:h-48 sm:w-48"
+                >
                 <defs>
                   <radialGradient id="about-crest-core" cx="50%" cy="50%" r="50%">
                     <stop offset="0%" stopColor="#FFF7ED" stopOpacity="0.98" />
@@ -166,17 +171,25 @@ export function EditorialAbout() {
                     strokeWidth="1"
                     strokeDasharray="3 6"
                   />
-                  <circle cx="204" cy="110" r="2.5" fill="#38BDF8" />
+                  <circle cx="204" cy="110" r="2.8" fill="#38BDF8" />
+                  <circle cx="16" cy="110" r="2" fill="#A855F7" />
                 </g>
-                <circle
-                  cx="110"
-                  cy="110"
-                  r="68"
-                  fill="none"
-                  stroke={eclipsed ? "#F97316" : "rgba(56,189,248,0.32)"}
-                  strokeOpacity={eclipsed ? "0.65" : "1"}
-                  strokeWidth="1.2"
-                />
+                <g
+                  className={!shouldReduceMotion ? "animate-orbit-reverse" : undefined}
+                  style={{ transformOrigin: "110px 110px" }}
+                >
+                  <circle
+                    cx="110"
+                    cy="110"
+                    r="68"
+                    fill="none"
+                    stroke={eclipsed ? "#F97316" : "rgba(56,189,248,0.34)"}
+                    strokeOpacity={eclipsed ? "0.7" : "1"}
+                    strokeDasharray="16 8"
+                    strokeWidth="1.2"
+                  />
+                  <circle cx="110" cy="42" r="2.6" fill={eclipsed ? "#F97316" : "#DDD6FE"} />
+                </g>
                 <ellipse
                   cx="110"
                   cy="110"
@@ -184,7 +197,9 @@ export function EditorialAbout() {
                   ry="32"
                   transform="rotate(-28 110 110)"
                   fill="none"
-                  stroke={eclipsed ? "#E879F9" : "rgba(168,85,247,0.38)"}
+                  stroke={eclipsed ? "#E879F9" : "rgba(168,85,247,0.4)"}
+                  strokeDasharray="8 4"
+                  className={!shouldReduceMotion ? "animate-filament-flow" : undefined}
                   strokeWidth="1.1"
                 />
                 <circle
@@ -192,19 +207,22 @@ export function EditorialAbout() {
                   cy="110"
                   r={eclipsed ? "46" : "36"}
                   fill="url(#about-crest-core)"
+                  className={!shouldReduceMotion ? "animate-star-breathe" : undefined}
+                  style={{ transformOrigin: "110px 110px" }}
                 />
                 <circle cx="110" cy="110" r={eclipsed ? "8" : "5.5"} fill="#FFF7ED" />
                 <text
                   x="110"
-                  y="196"
+                  y="206"
                   textAnchor="middle"
-                  className="fill-[#94A3B8] font-mono text-[9px] tracking-[0.24em] uppercase"
+                  className="fill-[#E2E8F0] font-mono text-[10.5px] tracking-[0.22em] uppercase"
                 >
                   {eclipsed
                     ? `${SITE_INFO.theme} · ALIGNED`
                     : `${SITE_INFO.name} · ${SITE_INFO.institution}`}
                 </text>
-              </svg>
+                </svg>
+              </motion.div>
 
               <span className="mt-2 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7E8FA6] transition-colors group-hover:text-[#F5F6FA]">
                 <Sparkles
@@ -221,7 +239,7 @@ export function EditorialAbout() {
               </span>
             </button>
 
-            <dl className="mt-6 divide-y divide-white/[0.08] border-t border-white/[0.08]">
+            <dl className="mt-4 w-full divide-y divide-white/[0.08] border-t border-white/[0.08]">
               <div className="flex items-center justify-between py-3 text-sm">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7E8FA6]">
                   Host Institution
@@ -248,30 +266,29 @@ export function EditorialAbout() {
               </div>
             </dl>
           </div>
-        </motion.div>
+        </div>
 
         {/* Right: Narrative Prose & Convergence Triad */}
         <Reveal delay={0.08} className="lg:col-span-7 space-y-7">
           <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-[#F97316]">
             <span>03 / 05</span>
             <span className="h-px w-6 bg-[#F97316]/40" aria-hidden="true" />
-            <span>About AKRITI</span>
+            <span>The Origin of AKRITI</span>
           </div>
 
           <h2
             id="editorial-about-heading"
             className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.025em] text-[#F5F6FA] sm:text-4xl lg:text-[2.75rem]"
           >
-            Where Engineering, Science, and Creativity Converge.
+            From Cosmic Dust to Shared Starlight.
           </h2>
 
           <div className="space-y-4 text-base leading-relaxed text-[#A1B0C8] sm:text-lg">
             <p>
-              {SITE_INFO.name} is the technical festival organized by{" "}
-              {SITE_INFO.institution}—a gathering space built for technical curiosity, friendly competition, and collaborative problem-solving across disciplines.
+              Just as a star begins when diffuse gas and cosmic dust gather under gravity until sustained fusion kindles steady light, {SITE_INFO.name} at {SITE_INFO.institution} brings curious minds together across chemistry, engineering, and design.
             </p>
             <p>
-              {SITE_INFO.theme} draws from stellar birth: the moment dispersed matter coalesces under gravity to ignite a newborn star, framing the festival as a shared origin point for campus innovation.
+              {SITE_INFO.theme} traces that journey from quiet accumulation to shared brilliance—turning isolated ideas into lasting collaborative discovery.
             </p>
           </div>
 

@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useSafeReducedMotion } from "@/components/motion/CosmicReveal";
 import { ChevronRight, Compass, Search, Sparkles } from "lucide-react";
 import { usePageTransition } from "@/components/cosmic/PageTransitionProvider";
 import { useUniverse } from "@/components/cosmic/UniverseContext";
@@ -42,7 +43,7 @@ export function DestinationHeader({
   subSectors = [],
 }: DestinationHeaderProps) {
   const headerRef = useRef<HTMLElement | null>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
   const { triggerSectionCue } = usePageTransition();
   const { emitCosmicPulse, recordSecretDiscovery, reportInteraction } =
     useUniverse();

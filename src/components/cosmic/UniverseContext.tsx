@@ -50,6 +50,7 @@ export type CosmicSecretId =
   | "harmonic-triad-lock"
   | "wormhole-shortcut-conduit"
   | "pad-astronaut-spotted"
+  | "orbit-probe-ping"
   | "genesis-core-signal"
   | "architects-apex-lock"
   | "celestial-alignment"
@@ -264,6 +265,15 @@ export const DISCOVERY_CATALOG: readonly DiscoveryCatalogEntry[] = [
     title: "EVA Specialist Located",
     clue: "Inspect the Launch Pad orbital catwalk for a tiny astronaut silhouette.",
     unlockedDetail: "Gantry EVA specialist acknowledged mission telemetry before liftoff.",
+    accentColor: "#38BDF8",
+  },
+  {
+    id: "orbit-probe-ping",
+    tier: 2,
+    tierLabel: "Deep-Space Flyby",
+    title: "Reconnaissance Craft Pinged",
+    clue: "Ping the passing reconnaissance spacecraft gliding across Sector 01 deep space.",
+    unlockedDetail: "Deep-space telemetry transponder on passing AKRITI orbiter acknowledged contact.",
     accentColor: "#38BDF8",
   },
   {

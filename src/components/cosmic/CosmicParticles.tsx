@@ -414,21 +414,60 @@ export function CosmicParticles() {
 
         if (!staticMode) {
           const stepScale = dt * 0.06 * envDriftScalar;
+          let extraDx = 0;
           let extraDy = 0;
-          if (launchStreakIntensity > 0.01 && launchStreakPhase === "liftoff") {
-            extraDy = dt * 0.42 * launchStreakIntensity * (0.4 + p.depth * 1.15);
-          } else if (launchStreakIntensity > 0.04 && launchStreakPhase === "charging") {
+          if (
+            launchStreakIntensity > 0.02 &&
+            (launchStreakPhase === "gravity-collapse" || launchStreakPhase === "charging")
+          ) {
             const ox = launchOriginX * width;
             const oy = launchOriginY * height;
             const dx = ox - p.x;
             const dy = oy - p.y;
             const dist = Math.hypot(dx, dy);
-            if (dist > 28 && dist < 340) {
-              p.x = wrapCoordinate(p.x + (dx / dist) * 0.8 * launchStreakIntensity * p.depth, width);
-              p.y = wrapCoordinate(p.y + (dy / dist) * 0.65 * launchStreakIntensity * p.depth - launchStreakIntensity * 0.45, height);
+            const pullRadius = launchStreakPhase === "gravity-collapse" ? 560 : 380;
+            if (dist > 22 && dist < pullRadius) {
+              const normX = dx / dist;
+              const normY = dy / dist;
+              const strength = launchStreakPhase === "gravity-collapse" ? 1.55 : 0.95;
+              // Radial gravitational infall + tangential accretion swirl
+              const radial = strength * launchStreakIntensity * p.depth;
+              const swirl = radial * 0.48;
+              extraDx = (normX * radial - normY * swirl) * (dt * 0.08);
+              extraDy = (normY * radial + normX * swirl) * (dt * 0.08);
             }
+          } else if (launchStreakIntensity > 0.02 && launchStreakPhase === "protostar-jets") {
+            const ox = launchOriginX * width;
+            const oy = launchOriginY * height;
+            const dx = p.x - ox;
+            const dy = p.y - oy;
+            const dist = Math.max(16, Math.hypot(dx, dy));
+            if (Math.abs(dx) < width * 0.14 && Math.abs(dy) > 24) {
+              // Polar jet acceleration along vertical rotation axis
+              extraDy = Math.sign(dy) * dt * 0.24 * launchStreakIntensity * (0.5 + p.depth);
+            } else if (dist < 420) {
+              // Equatorial disk continues orbiting around protostar
+              const tangX = -dy / dist;
+              const tangY = dx / dist;
+              extraDx = (tangX * 0.9 - (dx / dist) * 0.35) * launchStreakIntensity * p.depth * (dt * 0.07);
+              extraDy = (tangY * 0.9 - (dy / dist) * 0.35) * launchStreakIntensity * p.depth * (dt * 0.07);
+            }
+          } else if (
+            launchStreakIntensity > 0.02 &&
+            (launchStreakPhase === "fusion-radiance" || launchStreakPhase === "supernova-gateway")
+          ) {
+            const ox = launchOriginX * width;
+            const oy = launchOriginY * height;
+            const dx = p.x - ox;
+            const dy = p.y - oy;
+            const dist = Math.max(24, Math.hypot(dx, dy));
+            const radiancePush = dt * 0.28 * launchStreakIntensity * (0.35 + p.depth);
+            extraDx = (dx / dist) * radiancePush;
+            extraDy = (dy / dist) * radiancePush;
+          } else if (launchStreakIntensity > 0.01 && launchStreakPhase === "liftoff") {
+            extraDy = dt * 0.48 * launchStreakIntensity * (0.4 + p.depth * 1.15);
           }
-          p.x = wrapCoordinate(p.x + p.vx * stepScale, width);
+          p.x = wrapCoordinate(p.x + p.vx * stepScale + extraDx, width);
           p.y = wrapCoordinate(p.y + p.vy * stepScale + extraDy, height);
 
           if (isNudgingWarp && isWarpParticipant) {
@@ -555,6 +594,31 @@ export function CosmicParticles() {
           ctx.stroke();
         }
 
+        // Radial outward hyperspace trails during Supernova Gateway expansion
+        if (
+          !staticMode &&
+          launchStreakIntensity > 0.08 &&
+          launchStreakPhase === "supernova-gateway" &&
+          p.depth > 0.34
+        ) {
+          const sx = drawX - viewportCenterX;
+          const sy = drawY - viewportCenterY;
+          const sDist = Math.max(12, Math.hypot(sx, sy));
+          const len = (18 + 86 * p.depth) * launchStreakIntensity;
+          const tx = drawX - (sx / sDist) * len;
+          const ty = drawY - (sy / sDist) * len;
+          const col = p.depth > 0.72 ? "232, 121, 249" : p.depth > 0.5 ? "56, 189, 248" : p.color;
+          const grad = ctx.createLinearGradient(drawX, drawY, tx, ty);
+          grad.addColorStop(0, `rgba(${col}, ${Math.min(0.95, alpha * 1.15).toFixed(2)})`);
+          grad.addColorStop(1, `rgba(${col}, 0)`);
+          ctx.beginPath();
+          ctx.moveTo(drawX, drawY);
+          ctx.lineTo(tx, ty);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = Math.max(1.2, p.radius * (1.2 + launchStreakIntensity * 0.9));
+          ctx.stroke();
+        }
+
         // Scroll-responsive subtle micro-trail when actively travelling through sections
         if (!staticMode && !isActiveWarp && Math.abs(clampedScrollTrail) > 1.2 && p.depth > 0.55) {
           ctx.beginPath();
@@ -645,9 +709,9 @@ export function CosmicParticles() {
         ctx.fill();
       }
 
-      // Layer 3 Surprise Cosmic Events: Occasional Shooting Stars, Meteor Showers,
-      // Stellar Flares, Cosmic Pulses & Interactive Starbursts (disabled on editorial Home or static mode)
-      if (!staticMode && !isEditorialHomeRef.current) {
+      // Layer 3 Living Cosmic Events: Shooting Stars, Meteor Showers,
+      // Stellar Flares, Cosmic Pulses & Interactive Starbursts
+      if (!staticMode) {
         const frameStep = dt / 16.67;
 
         if (now >= nextMeteorShowerAt && meteorShowerRemaining === 0 && width >= 640) {
@@ -1093,6 +1157,124 @@ export function CosmicParticles() {
       targetLaunchStreakIntensity = detail.active ? Math.max(0, Math.min(1, detail.intensity)) : 0;
       if (typeof detail.originX === "number") launchOriginX = detail.originX;
       if (typeof detail.originY === "number") launchOriginY = detail.originY;
+
+      if (detail.phase === "protostar-jets" && detail.active && burstSparks.length < 72) {
+        const px = (detail.originX ?? 0.62) * width;
+        const py = (detail.originY ?? 0.5) * height;
+        stellarFlares.push({
+          x: px,
+          y: py,
+          life: 0,
+          maxLife: 68,
+          maxRadius: 130,
+          color: "251, 146, 60",
+        });
+      } else if (detail.phase === "fusion-radiance" && detail.active && burstSparks.length < 72) {
+        const sx = (detail.originX ?? 0.5) * width;
+        const sy = (detail.originY ?? 0.48) * height;
+        pulseWaves.push(
+          {
+            x: sx,
+            y: sy,
+            life: 0,
+            maxLife: 88,
+            maxRadius: Math.max(width, height) * 0.72,
+            color: "254, 243, 199",
+          },
+          {
+            x: sx,
+            y: sy,
+            life: 0,
+            maxLife: 76,
+            maxRadius: Math.max(width, height) * 0.54,
+            color: "168, 85, 247",
+          },
+        );
+        stellarFlares.push({
+          x: sx,
+          y: sy,
+          life: 0,
+          maxLife: 82,
+          maxRadius: 185,
+          color: "255, 247, 237",
+        });
+      } else if (detail.phase === "ignition-blast" && detail.active && burstSparks.length < 72) {
+        const bx = (detail.originX ?? 0.64) * width;
+        const by = (detail.originY ?? 0.72) * height;
+        pulseWaves.push({
+          x: bx,
+          y: by,
+          life: 0,
+          maxLife: 62,
+          maxRadius: Math.min(width, height) * 0.62,
+          color: "249, 115, 22",
+        });
+        stellarFlares.push({
+          x: bx,
+          y: by,
+          life: 0,
+          maxLife: 56,
+          maxRadius: 150,
+          color: "255, 237, 213",
+        });
+        for (let k = 0; k < 28; k++) {
+          const ang = (Math.PI * 2 * k) / 28 + (Math.random() - 0.5) * 0.18;
+          const spd = 2.6 + Math.random() * 4.4;
+          burstSparks.push({
+            x: bx,
+            y: by,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.8,
+            life: 0,
+            maxLife: 38 + Math.random() * 18,
+            color:
+              k % 3 === 0
+                ? "255, 251, 235"
+                : k % 3 === 1
+                  ? "249, 115, 22"
+                  : "56, 189, 248",
+          });
+        }
+      } else if (detail.phase === "supernova-gateway" && detail.active && burstSparks.length < 72) {
+        const sx = width * 0.5;
+        const sy = height * 0.48;
+        pulseWaves.push(
+          {
+            x: sx,
+            y: sy,
+            life: 0,
+            maxLife: 76,
+            maxRadius: Math.max(width, height) * 0.68,
+            color: "168, 85, 247",
+          },
+          {
+            x: sx,
+            y: sy,
+            life: 0,
+            maxLife: 64,
+            maxRadius: Math.max(width, height) * 0.52,
+            color: "56, 189, 248",
+          },
+        );
+        for (let k = 0; k < 24; k++) {
+          const ang = (Math.PI * 2 * k) / 24;
+          const spd = 3.2 + Math.random() * 3.8;
+          burstSparks.push({
+            x: sx,
+            y: sy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0,
+            maxLife: 44 + Math.random() * 14,
+            color:
+              k % 3 === 0
+                ? "232, 121, 249"
+                : k % 3 === 1
+                  ? "56, 189, 248"
+                  : "255, 247, 237",
+          });
+        }
+      }
     };
 
     const handleScroll = () => {
@@ -1160,7 +1342,7 @@ export function CosmicParticles() {
       ref={canvasRef}
       aria-hidden="true"
       className={`pointer-events-none fixed inset-0 z-0 h-full w-full transition-opacity duration-500 ${
-        isEditorialHome ? "opacity-75" : "opacity-100"
+        isEditorialHome ? "opacity-90" : "opacity-100"
       }`}
     />
   );

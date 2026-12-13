@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useReducedMotion } from "framer-motion";
+import { useSafeReducedMotion } from "@/components/motion/CosmicReveal";
 import {
   CosmicTransitionOverlay,
   type ActiveOverlayBurst,
@@ -227,7 +227,7 @@ function clampOriginCoord(value: number): number {
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
 
   const [navState, setNavState] = useState<{
     path: string;

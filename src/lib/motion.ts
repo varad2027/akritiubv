@@ -20,9 +20,18 @@ export const LAUNCH_STREAK_EVENT = "akriti:launch-streak";
 
 export interface LaunchStreakEventDetail {
   active: boolean;
-  /** 0..1 intensity of rocket charge or ascent speed */
+  /** 0..1 intensity of gravitational gather, protostar spin, or fusion radiance */
   intensity: number;
-  phase: "idle" | "charging" | "liftoff" | "settled";
+  phase:
+    | "idle"
+    | "charging"
+    | "gravity-collapse"
+    | "protostar-jets"
+    | "fusion-radiance"
+    | "ignition-blast"
+    | "liftoff"
+    | "supernova-gateway"
+    | "settled";
   originX?: number;
   originY?: number;
 }

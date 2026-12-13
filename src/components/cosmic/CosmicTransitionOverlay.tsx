@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useSafeReducedMotion } from "@/components/motion/CosmicReveal";
 import {
   COSMIC_EASE,
   type RouteTransitionMode,
@@ -52,7 +53,7 @@ function resolveDefaultStyle(burst: ActiveOverlayBurst): TransitionStyle {
 export function CosmicTransitionOverlay({
   burst,
 }: CosmicTransitionOverlayProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
 
   const focalX = burst ? `${(burst.originX * 100).toFixed(1)}%` : "50%";
   const focalY = burst ? `${(burst.originY * 100).toFixed(1)}%` : "48%";

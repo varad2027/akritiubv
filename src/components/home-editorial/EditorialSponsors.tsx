@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -12,16 +12,19 @@ import { COSMIC_EASE } from "@/lib/motion";
 const ALLIANCE_TRACKS = [
   {
     code: "TIER 01",
+    orbitColor: "#38BDF8",
     title: "Title & Principal Alliances",
     status: "Awaiting Confirmation",
   },
   {
     code: "TIER 02",
+    orbitColor: "#A855F7",
     title: "Technical & Knowledge Partners",
     status: "Awaiting Confirmation",
   },
   {
     code: "TIER 03",
+    orbitColor: "#F97316",
     title: "Ecosystem & Campus Collaborators",
     status: "Awaiting Confirmation",
   },
@@ -35,6 +38,7 @@ const ALLIANCE_TRACKS = [
 export function EditorialSponsors() {
   const shouldReduceMotion = useSafeReducedMotion();
   const { navigateWithWarp } = usePageTransition();
+  const [hoveredTier, setHoveredTier] = useState<string | null>(null);
 
   const handleWarpClick = (
     href: string,
@@ -57,16 +61,16 @@ export function EditorialSponsors() {
     <section
       id="home-sponsors"
       aria-labelledby="editorial-sponsors-heading"
-      className="section-anchor relative z-10 border-t border-white/[0.08] bg-gradient-to-b from-[#070913]/76 via-[#080B16]/76 to-[#060811]/78 px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28"
+      className="section-anchor relative z-10 border-t border-white/[0.06] bg-gradient-to-b from-[#070913]/54 via-[#060914]/50 to-[#060811]/56 px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 gap-10 rounded-3xl border border-white/[0.1] bg-[#0A0E1B]/82 p-6 backdrop-blur-md sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-6 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-[#38BDF8]">
                 <span>04 / 05</span>
                 <span className="h-px w-6 bg-[#38BDF8]/40" aria-hidden="true" />
-                <span>Sponsors & Partners</span>
+                <span>The Cosmic Alliance</span>
               </div>
               <h2
                 id="editorial-sponsors-heading"
@@ -101,8 +105,59 @@ export function EditorialSponsors() {
             </div>
           </Reveal>
 
-          <div className="lg:col-span-6">
-            <div className="divide-y divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-[#060913]/85">
+          <div className="lg:col-span-6 space-y-6">
+            {/* Open Orbital Alliance Concentric Telemetry Array */}
+            <div className="relative flex items-center justify-between gap-4 border-b border-white/[0.1] pb-5">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#38BDF8]">
+                  Orbital Alliance Array
+                </p>
+                <p className="mt-1 text-sm text-[#A1B0C8]">
+                  {hoveredTier ? `Synchronizing ${hoveredTier} Orbital Track` : "Color-Keyed Partnership Orbits"}
+                </p>
+              </div>
+              <svg viewBox="0 0 128 72" aria-hidden="true" className="h-18 w-32 shrink-0">
+                <g
+                  className={!shouldReduceMotion ? "animate-orbit-slow" : undefined}
+                  style={{ transformOrigin: "64px 36px" }}
+                >
+                  <circle
+                    cx="64"
+                    cy="36"
+                    r="31"
+                    fill="none"
+                    stroke={hoveredTier === "TIER 01" ? "#38BDF8" : "rgba(56,189,248,0.42)"}
+                    strokeDasharray="5 4"
+                    strokeWidth={hoveredTier === "TIER 01" ? "1.8" : "1.1"}
+                  />
+                  <circle cx="95" cy="36" r="3.2" fill="#38BDF8" />
+                </g>
+                <g
+                  className={!shouldReduceMotion ? "animate-orbit-reverse" : undefined}
+                  style={{ transformOrigin: "64px 36px" }}
+                >
+                  <circle
+                    cx="64"
+                    cy="36"
+                    r="21"
+                    fill="none"
+                    stroke={hoveredTier === "TIER 02" ? "#A855F7" : "rgba(168,85,247,0.46)"}
+                    strokeWidth={hoveredTier === "TIER 02" ? "1.8" : "1.2"}
+                  />
+                  <circle cx="43" cy="36" r="2.8" fill="#A855F7" />
+                </g>
+                <circle
+                  cx="64"
+                  cy="36"
+                  r="8"
+                  fill={hoveredTier === "TIER 03" ? "#F97316" : "#FDBA74"}
+                  className={!shouldReduceMotion ? "animate-star-breathe" : undefined}
+                  style={{ transformOrigin: "64px 36px" }}
+                />
+              </svg>
+            </div>
+
+            <div className="divide-y divide-white/[0.08]">
               {ALLIANCE_TRACKS.map((track, idx) => (
                 <motion.div
                   key={track.code}
@@ -116,15 +171,36 @@ export function EditorialSponsors() {
                     delay: shouldReduceMotion ? 0 : idx * 0.08,
                     ease: COSMIC_EASE,
                   }}
-                  className="group flex flex-col justify-between gap-2 px-5 py-5 transition-colors hover:bg-white/[0.025] sm:flex-row sm:items-center sm:px-6"
+                  onMouseEnter={() => setHoveredTier(track.code)}
+                  onMouseLeave={() => setHoveredTier(null)}
+                  className="group flex flex-col justify-between gap-2 px-3 py-5 transition-colors hover:bg-white/[0.03] sm:flex-row sm:items-center sm:px-4"
                 >
-                  <div>
-                    <span className="font-mono text-[10px] tracking-[0.18em] text-[#7E8FA6] transition-colors group-hover:text-[#38BDF8]">
-                      {track.code}
-                    </span>
-                    <h3 className="mt-0.5 font-display text-base font-semibold text-[#F5F6FA]">
-                      {track.title}
-                    </h3>
+                  <div className="flex items-center gap-3.5">
+                    <span
+                      aria-hidden="true"
+                      className="h-2.5 w-2.5 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-125"
+                      style={{
+                        backgroundColor: track.orbitColor,
+                        boxShadow:
+                          hoveredTier === track.code
+                            ? `0 0 12px ${track.orbitColor}`
+                            : "none",
+                      }}
+                    />
+                    <div>
+                      <span
+                        className="font-mono text-[10px] tracking-[0.18em] transition-colors"
+                        style={{
+                          color:
+                            hoveredTier === track.code ? track.orbitColor : "#7E8FA6",
+                        }}
+                      >
+                        {track.code} {"·"} ORBIT {idx + 1}
+                      </span>
+                      <h3 className="mt-0.5 font-display text-base font-semibold text-[#F5F6FA]">
+                        {track.title}
+                      </h3>
+                    </div>
                   </div>
                   <span className="self-start rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8] sm:self-center">
                     {track.status}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import Script from "next/script";
 import { CinematicIntro } from "@/components/cosmic/CinematicIntro";
 import { CosmicBackdrop } from "@/components/cosmic/CosmicBackdrop";
 import { CosmicLaserCursor } from "@/components/cosmic/CosmicLaserCursor";
@@ -8,10 +9,13 @@ import { HiddenCelestialAnomalies } from "@/components/cosmic/HiddenCelestialAno
 import { PageTransition } from "@/components/cosmic/PageTransition";
 import { PageTransitionProvider } from "@/components/cosmic/PageTransitionProvider";
 import { UniverseProvider } from "@/components/cosmic/UniverseContext";
+import { MissionGateProvider } from "@/components/launch-gate/MissionGateContext";
+import { MissionLaunchGate } from "@/components/launch-gate/MissionLaunchGate";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { SkipToContent } from "@/components/layout/SkipToContent";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { MISSION_LAUNCH_STORAGE_KEY } from "@/lib/motion";
 import { SITE_INFO } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
@@ -72,6 +76,8 @@ export const metadata: Metadata = {
   },
 };
 
+const MISSION_GATE_PREPAINT_SCRIPT = `(function(){try{var l=window.sessionStorage.getItem('${MISSION_LAUNCH_STORAGE_KEY}')==='1';document.documentElement.dataset.missionGate=l?'unlocked':'locked';}catch(e){document.documentElement.dataset.missionGate='locked';}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -80,20 +86,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="relative flex min-h-full flex-col bg-[var(--bg-void)] text-[var(--text-primary)] selection:bg-[var(--accent-purple)]/40 selection:text-white">
+        <Script id="akriti-mission-gate-guard" strategy="beforeInteractive">
+          {MISSION_GATE_PREPAINT_SCRIPT}
+        </Script>
         <MotionProvider>
           <UniverseProvider>
             <PageTransitionProvider>
               <CosmicLaserCursor />
-              <CinematicIntro />
               <CosmicBackdrop />
               <CosmicParticles />
-              <HiddenCelestialAnomalies />
-              <SkipToContent />
-              <Navbar />
-              <main id="main-content" className="relative z-10 flex-1">
-                <PageTransition>{children}</PageTransition>
-              </main>
-              <Footer />
+              <MissionGateProvider gateOverlay={<MissionLaunchGate />}>
+                <CinematicIntro />
+                <HiddenCelestialAnomalies />
+                <SkipToContent />
+                <Navbar />
+                <main id="main-content" className="relative z-10 flex-1">
+                  <PageTransition>{children}</PageTransition>
+                </main>
+                <Footer />
+              </MissionGateProvider>
             </PageTransitionProvider>
           </UniverseProvider>
         </MotionProvider>

@@ -72,7 +72,7 @@ export function EditorialTeam() {
     <section
       id="home-team"
       aria-labelledby="editorial-team-heading"
-      className="section-anchor relative z-10 overflow-hidden border-t border-white/[0.08] bg-gradient-to-b from-[#060811]/78 via-[#070914]/86 to-[#04060B] px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28"
+      className="section-anchor relative z-10 overflow-hidden border-t border-white/[0.06] bg-gradient-to-b from-[#060811]/56 via-[#060814]/68 to-[#04060B]/92 px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20"
     >
       {/* Subtle Twilight Horizon Aura Flowing Into Footer */}
       <div
@@ -90,7 +90,7 @@ export function EditorialTeam() {
           <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-[#DDD6FE]">
             <span>05 / 05</span>
             <span className="h-px w-6 bg-[#DDD6FE]/40" aria-hidden="true" />
-            <span>Organizing Team</span>
+            <span>The Constellation of Minds</span>
           </div>
 
           <h2
@@ -104,14 +104,14 @@ export function EditorialTeam() {
             {TEAM_CONFIG.subheading}
           </p>
 
-          <div className="rounded-2xl border border-white/[0.1] bg-[#0A0E1B]/82 p-6 backdrop-blur-md sm:p-7">
+          <div className="border-l-2 border-[#A855F7]/45 pl-5 sm:pl-6">
             <h3 className="font-display text-lg font-semibold text-[#F5F6FA] sm:text-xl">
               {TEAM_CONFIG.pendingTitle}
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
+            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#A1B0C8] sm:text-base">
               {TEAM_CONFIG.pendingMessage}
             </p>
-            <p className="mt-4 border-t border-white/[0.08] pt-4 font-mono text-[11px] leading-relaxed text-[#7E8FA6]">
+            <p className="mt-3.5 font-mono text-[11px] leading-relaxed text-[#7E8FA6]">
               {SITE_INFO.registrationNotice}
             </p>
           </div>
@@ -135,7 +135,7 @@ export function EditorialTeam() {
           </div>
         </Reveal>
 
-        {/* Right: Interactive Organizing Lattice Constellation */}
+        {/* Right: Open Floating Human Constellation Graph */}
         <motion.div
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -143,8 +143,17 @@ export function EditorialTeam() {
           transition={{ duration: 0.55, ease: COSMIC_EASE }}
           className="lg:col-span-5"
         >
-          <div className="relative flex flex-col items-center justify-center rounded-2xl border border-white/[0.1] bg-[#090D19]/86 p-6 backdrop-blur-md sm:p-8">
-            <div className="relative flex w-full max-w-[300px] items-center justify-center">
+          <div className="relative flex flex-col items-center justify-center p-2 sm:p-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-4 -z-10 rounded-full blur-3xl opacity-60"
+              style={{
+                background: apexLocked
+                  ? "radial-gradient(circle, rgba(232,121,249,0.22) 0%, rgba(168,85,247,0.14) 55%, transparent 80%)"
+                  : "radial-gradient(circle, rgba(168,85,247,0.18) 0%, rgba(56,189,248,0.12) 55%, transparent 80%)",
+              }}
+            />
+            <div className="relative flex w-full max-w-[320px] items-center justify-center">
               {/* Hidden Easter Egg #3: Clickable Center Core Node to lock outer perimeter */}
               <button
                 type="button"
@@ -172,7 +181,9 @@ export function EditorialTeam() {
                       x2={node.cx}
                       y2={node.cy}
                       stroke={apexLocked ? "#E879F9" : node.color}
-                      strokeOpacity={apexLocked || isSelected ? "0.9" : "0.24"}
+                      strokeOpacity={apexLocked || isSelected ? "0.92" : "0.26"}
+                      strokeDasharray={apexLocked || isSelected ? "6 4" : undefined}
+                      className={!shouldReduceMotion && (apexLocked || isSelected) ? "animate-filament-flow" : undefined}
                       strokeWidth={apexLocked || isSelected ? "1.8" : "1.1"}
                     />
                   );
@@ -181,21 +192,37 @@ export function EditorialTeam() {
                 <polygon
                   points="160,42 242,110 160,176 78,110"
                   fill={apexLocked ? "rgba(232,121,249,0.08)" : "none"}
-                  stroke={apexLocked ? "#E879F9" : "rgba(221,214,254,0.18)"}
-                  strokeOpacity={apexLocked ? "0.72" : "1"}
+                  stroke={apexLocked ? "#E879F9" : "rgba(221,214,254,0.22)"}
+                  strokeDasharray="6 6"
+                  className={!shouldReduceMotion ? "animate-filament-flow" : undefined}
+                  strokeOpacity={apexLocked ? "0.78" : "1"}
                   strokeWidth={apexLocked ? "1.6" : "1"}
                 />
 
+                <g
+                  className={!shouldReduceMotion ? "animate-orbit-slow" : undefined}
+                  style={{ transformOrigin: "160px 110px" }}
+                >
+                  <circle
+                    cx="160"
+                    cy="110"
+                    r={apexLocked ? "36" : "28"}
+                    fill={apexLocked ? "rgba(232,121,249,0.18)" : "rgba(168,85,247,0.1)"}
+                    stroke={apexLocked ? "#E879F9" : activeNode.color}
+                    strokeDasharray="10 6"
+                    strokeOpacity={apexLocked ? "0.8" : "0.4"}
+                    strokeWidth="1.2"
+                  />
+                  <circle cx="188" cy="110" r="2" fill="#38BDF8" />
+                </g>
                 <circle
                   cx="160"
                   cy="110"
-                  r={apexLocked ? "34" : "28"}
-                  fill={apexLocked ? "rgba(232,121,249,0.18)" : "rgba(168,85,247,0.1)"}
-                  stroke={apexLocked ? "#E879F9" : activeNode.color}
-                  strokeOpacity={apexLocked ? "0.8" : "0.35"}
-                  strokeWidth="1.2"
+                  r={apexLocked ? "7" : "5.5"}
+                  fill={apexLocked ? "#F8FAFC" : "#DDD6FE"}
+                  className={!shouldReduceMotion ? "animate-star-breathe" : undefined}
+                  style={{ transformOrigin: "160px 110px" }}
                 />
-                <circle cx="160" cy="110" r={apexLocked ? "7" : "5.5"} fill={apexLocked ? "#F8FAFC" : "#DDD6FE"} />
 
                 {COUNCIL_NODES.map((node) => {
                   const isSelected = node.id === activeNode.id;
@@ -205,9 +232,12 @@ export function EditorialTeam() {
                         <circle
                           cx={node.cx}
                           cy={node.cy}
-                          r="12"
-                          fill={apexLocked ? "#E879F9" : node.color}
-                          fillOpacity="0.22"
+                          r="13"
+                          fill="none"
+                          stroke={apexLocked ? "#E879F9" : node.color}
+                          strokeOpacity="0.45"
+                          className={!shouldReduceMotion ? "animate-radar-pulse" : undefined}
+                          style={{ transformOrigin: `${node.cx}px ${node.cy}px` }}
                         />
                       )}
                       <circle

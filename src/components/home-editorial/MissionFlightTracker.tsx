@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 
 const MISSION_WAYPOINTS = [
-  { id: "hero", code: "00", label: "Ignition & Orbit" },
-  { id: "home-events", code: "01", label: "Event Worlds" },
-  { id: "home-experiences", code: "02", label: "Research Chambers" },
-  { id: "home-about", code: "03", label: "Genesis Origin" },
-  { id: "home-sponsors", code: "04", label: "Alliances" },
-  { id: "home-team", code: "05", label: "Mission Architects" },
+  { id: "hero", code: "00", label: "Starlight Origin" },
+  { id: "home-events", code: "01", label: "Worlds of Discovery" },
+  { id: "home-experiences", code: "02", label: "Cosmic Laboratory" },
+  { id: "home-about", code: "03", label: "Origin of AKRITI" },
+  { id: "home-sponsors", code: "04", label: "Cosmic Alliance" },
+  { id: "home-team", code: "05", label: "Constellation of Minds" },
 ] as const;
 
 /**

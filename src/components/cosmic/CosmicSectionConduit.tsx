@@ -23,32 +23,32 @@ const CONDUIT_THEMES: Record<
   "lab-to-orbit": {
     stroke: "#22D3EE",
     secondary: "#38BDF8",
-    caption: "HARMONIC CARRIER // CHAMBER → ORBIT",
+    caption: "WORLDS → COSMIC LABORATORY",
   },
   "orbit-to-archive": {
     stroke: "#38BDF8",
     secondary: "#E879F9",
-    caption: "ORBITAL VECTOR // ALLIANCES → ARCHIVE",
+    caption: "ORIGIN → COSMIC ALLIANCE",
   },
   "archive-to-constellation": {
     stroke: "#E879F9",
     secondary: "#A855F7",
-    caption: "OPTICAL NODES // ARCHIVE → ARCHITECTS",
+    caption: "LABORATORY → ORIGIN",
   },
   "constellation-to-universe": {
     stroke: "#A855F7",
     secondary: "#F97316",
-    caption: "CORE CONTINUUM // ARCHITECTS → ORIGIN",
+    caption: "NEWBORN STAR → WORLDS OF DISCOVERY",
   },
   "origin-to-comms": {
     stroke: "#F97316",
     secondary: "#38BDF8",
-    caption: "GENESIS CARRIER // ORIGIN → COMMS",
+    caption: "ORIGIN → CONSTELLATION",
   },
   "comms-to-horizon": {
     stroke: "#38BDF8",
     secondary: "#F97316",
-    caption: "FINAL VECTOR // COMMS → HORIZON",
+    caption: "ALLIANCE → CONSTELLATION OF MINDS",
   },
 };
 

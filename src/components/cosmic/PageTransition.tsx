@@ -75,6 +75,7 @@ export function PageTransition({ children }: PageTransitionProps) {
       initial={activeInitial}
       animate={activeAnimate}
       transition={activeTransition}
+      className={isSettled ? undefined : "overflow-x-clip"}
       style={
         isSettled
           ? { transform: "none" }

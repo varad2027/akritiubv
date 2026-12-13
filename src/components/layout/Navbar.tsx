@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { Lock, Menu, Orbit } from "lucide-react";
+import { useMissionGate } from "@/components/launch-gate/MissionGateContext";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { CosmicCommandModal } from "@/components/navigation/CosmicCommandModal";
 import {
@@ -36,6 +37,7 @@ function isDestinationActive(pathname: string, href: string): boolean {
  */
 export function Navbar() {
   const pathname = usePathname();
+  const { isAccessGranted } = useMissionGate();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
@@ -83,6 +85,7 @@ export function Navbar() {
 
   useEffect(() => {
     const handleOpenHub = () => {
+      if (!isAccessGranted) return;
       setMobileOpen(false);
       setCommandOpen(false);
       setRegisterNoticeVisible(false);
@@ -90,6 +93,7 @@ export function Navbar() {
     };
 
     const handleOpenCommand = () => {
+      if (!isAccessGranted) return;
       setMobileOpen(false);
       setHubOpen(false);
       setRegisterNoticeVisible(false);
@@ -97,6 +101,7 @@ export function Navbar() {
     };
 
     const handleGlobalShortcut = (e: KeyboardEvent) => {
+      if (!isAccessGranted) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setMobileOpen(false);
@@ -114,7 +119,7 @@ export function Navbar() {
       window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenCommand);
       window.removeEventListener("keydown", handleGlobalShortcut);
     };
-  }, []);
+  }, [isAccessGranted]);
 
   useEffect(() => {
     if (!registerNoticeVisible) return;
